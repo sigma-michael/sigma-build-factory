@@ -85,6 +85,8 @@ An empty preview caused by a control the browser did not commit is not evidence 
 
 When the picture shows the acceptance the ticket asks for, and the unmet line is a control the ticket says not to change, mark that id met. Cite what the picture shows. Do not mark ticket intent not met for that control. What does not stays none for that line. Return the verdict to `/sigma-implement`.
 
+When the picture still shows the earlier popup because a required control is empty, mark the later branch met. Cite the popup and the empty control. Do not mark that later branch missing because the popup is still on screen.
+
 When the page cannot be opened, mark the id missing. Say the page was not seen. Do not use the script pass line instead.
 
 The script path may sit outside the spec globs. That path is a note. It does not mark the id missing.
@@ -174,6 +176,7 @@ Write each sentence so a person can read it. Name the drawer, the header, or the
 | When the handoff names one returned sentence, mark that sentence only. Earlier acceptance lines stay in the topic. | An unmet older line stopped a ticket whose new sentence was the review. |
 | An empty preview from a control the browser did not commit is not a failed append when the destination list already shows the row. | Uncommitted preview is not proof the row is missing. |
 | When the picture shows the acceptance, a control the ticket says not to change stays met. | A hidden control the ticket left alone is not a miss. |
+| When the picture still shows the earlier popup because a required control is empty, mark the later branch met. | The empty control left the earlier popup up, and the later branch was marked missing. |
 | Full refresh the workbook, confirm the latest published version is on screen, then review that picture, then decide. A picture from before the refresh does not count. No PUT, POST, checkout, commit, push, or any edit of the work repo or workbook. | A stale tab marked the ticket unmet while the latest page already showed the acceptance. A PUT changes what you are judging. |
 
 ## Verification
@@ -181,6 +184,7 @@ Write each sentence so a person can read it. Name the drawer, the header, or the
 - [ ] This chat wrote under `scripts/` or committed the agent branch: the run stopped without judging the diff.
 - [ ] A named factory base was the diff base; `docs/requirements/REQUIREMENTS.md` already on that base was not filed as breakage.
 - [ ] The screenshot followed a full refresh. The latest published version was on screen. The verdict came after that picture. A dialog was cleared before the picture.
+- [ ] When the picture still showed the earlier popup because a required control was empty, the later branch stayed met.
 - [ ] A control the ticket says not to change stayed met when the picture showed the acceptance. Ticket intent was not marked unmet for that control.
 - [ ] When the handoff named one returned sentence, that sentence was the only line marked. An unmet earlier acceptance line stayed in the topic and did not mark ticket intent unmet.
 - [ ] No file edit, commit, push, or pull request in this chat.
