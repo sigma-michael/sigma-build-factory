@@ -163,7 +163,7 @@ Done when the brief says the commit exists and the run continues at Step 7 with 
 
 ### Step 7 - Fresh review and the decision
 
-Start a fresh worker. That worker follows `/sg-review`. It did not write the scripts and it did not commit the branch. Pass the issue number, the branch, the head SHA, and the locked script paths. When the brief names `base: factory/<YYYY-MM-DD>-<slug>`, pass that base. This chat does not judge the diff.
+Start a fresh worker. That worker follows `/sg-review`. It did not write the scripts and it did not commit the branch. Pass the issue number, the branch, the head SHA, and the locked script paths. When the brief names `base: factory/<YYYY-MM-DD>-<slug>`, pass that base. When this review follows one returned sentence, pass that sentence. This chat does not judge the diff.
 
 Print the locked path above the decision. When the issue named it, the line is `Script: <path>`. When this step chose it, the line is `Script: <path> chosen`. Do not ask. Do not wait.
 

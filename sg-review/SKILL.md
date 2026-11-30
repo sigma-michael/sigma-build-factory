@@ -69,6 +69,8 @@ Done: base, branch, head SHA, and the diff are recorded, and the worktree is unc
 
 For each acceptance id, write one status: met, missing, or contradicted.
 
+When the handoff names one returned sentence, mark that sentence only. Earlier acceptance lines stay in the topic. An unmet earlier line does not mark the returned sentence missing and does not mark ticket intent unmet. When the handoff names no returned sentence, mark every acceptance id.
+
 Open the workbook page the ticket names in the browser. Use the Cursor browser or Chrome DevTools. If that page is already open, do not review the view on screen.
 
 Full refresh that page. Load it again from the server and wait until the load finishes. A refresh that keeps the current view is not a full refresh.
@@ -157,7 +159,7 @@ Note
 none. Or <path> sits outside <spec globs>. The workbook still shows <id>.
 ```
 
-Ticket intent is met when every acceptance id matches the screenshot taken after the full refresh. A note does not change that line. A script pass line does not change that line. A picture from before the full refresh does not change that line. Verdict ready matches ticket intent met and What does not says none.
+Ticket intent is met when every line this review marks matches the screenshot taken after the full refresh. When the handoff names one returned sentence, that sentence is the only line this review marks. A note does not change that line. A script pass line does not change that line. A picture from before the full refresh does not change that line. An unmet earlier acceptance line does not change that line. Verdict ready matches ticket intent met and What does not says none.
 
 Write each sentence so a person can read it. Name the drawer, the header, or the row, and the value. Leave out "silence", "does not build", and "does not start a fix".
 
@@ -169,6 +171,7 @@ Write each sentence so a person can read it. Name the drawer, the header, or the
 | Stop when this chat wrote the scripts. Do not judge the diff. | The builder cannot review its own diff. |
 | When the handoff names `base: factory/<YYYY-MM-DD>-<slug>`, diff against that base, not `main`. | A main base treats factory requirements as this ticket's change. |
 | Mark acceptance from a live screenshot. A script pass line is not evidence. | Pass hid a control the picture still showed. |
+| When the handoff names one returned sentence, mark that sentence only. Earlier acceptance lines stay in the topic. | An unmet older line stopped a ticket whose new sentence was the review. |
 | An empty preview from a control the browser did not commit is not a failed append when the destination list already shows the row. | Uncommitted preview is not proof the row is missing. |
 | When the picture shows the acceptance, a control the ticket says not to change stays met. | A hidden control the ticket left alone is not a miss. |
 | Full refresh the workbook, confirm the latest published version is on screen, then review that picture, then decide. A picture from before the refresh does not count. No PUT, POST, checkout, commit, push, or any edit of the work repo or workbook. | A stale tab marked the ticket unmet while the latest page already showed the acceptance. A PUT changes what you are judging. |
@@ -179,4 +182,5 @@ Write each sentence so a person can read it. Name the drawer, the header, or the
 - [ ] A named factory base was the diff base; `docs/requirements/REQUIREMENTS.md` already on that base was not filed as breakage.
 - [ ] The screenshot followed a full refresh. The latest published version was on screen. The verdict came after that picture. A dialog was cleared before the picture.
 - [ ] A control the ticket says not to change stayed met when the picture showed the acceptance. Ticket intent was not marked unmet for that control.
+- [ ] When the handoff named one returned sentence, that sentence was the only line marked. An unmet earlier acceptance line stayed in the topic and did not mark ticket intent unmet.
 - [ ] No file edit, commit, push, or pull request in this chat.
