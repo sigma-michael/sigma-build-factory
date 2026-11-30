@@ -101,7 +101,7 @@ Start one worker per wave 1 ticket. Each worker follows `/sigma-implement` for i
 
 The worker brief says `mode: afk`, `pr: none`, and `base: factory/<YYYY-MM-DD>-<slug>`. The worker does not ask. The worker does not wait for the word fix, the word stop, the word overwrite, or "Which lines should I fix?". A step that would ask, or wait for one of those, stops that ticket. The other workers in the wave continue.
 
-In `afk`, the first review miss returns once inside `/sigma-implement` with the review sentences. A second miss stops that ticket. That worker does not name `/sigma-merge`. When the brief names the factory base, that miss does not merge the agent branch into the factory branch. The script already published the workbook. Leave the factory branch unchanged. Do not merge into main. When this run reverts the factory branch, name the workbook and the published version to restore. A git revert leaves that published version in place. Name the version. Do not call the workbook API.
+In `afk`, the first review miss returns once inside `/sigma-implement` with the review sentences. A second miss stops that ticket. That worker does not name `/sigma-merge`. When the brief names the factory base, that miss does not merge the agent branch into the factory branch. The script already published the workbook. Leave the factory branch unchanged. Do not merge into main. The reply names the published version that publish reported. Do not call the workbook API. Do not print that the change is absent from the workbook. In the workbook stays Yes or No from the browser review. When this run reverts the factory branch, name the workbook and the published version to restore. A git revert leaves that published version in place. Name the version. Do not call the workbook API.
 
 When Result is `pass`, merge that `agent/<N>-<slug>` branch into the factory branch from the factory worktree. `git merge --no-ff`. Do not merge it into main. Do not delete the agent branch. Push the factory branch.
 
@@ -169,7 +169,7 @@ Copy the sentences from that return. `/sigma-implement` creates the agent branch
 | One `/sigma-implement` worker per ticket. | Two features on one branch. |
 | Commit only requirements lines whose id is an acceptance id of a ticket in this run. | Unrelated diffs land on the factory branch. |
 | A ticket whose script writes a workbook runs only after the previous workbook ticket returns. | Parallel writes race the workbook. |
-| A second miss does not merge the agent branch into the factory branch. | Ships a page the picture already rejected. |
+| A second miss does not merge the agent branch into the factory branch. The reply names the published version that publish reported. Do not call the workbook API. Do not print that the change is absent from the workbook. | Ships a page the picture already rejected. A table that says the change is absent hides the version left in place. |
 | A factory revert names the workbook and the published version to restore. Do not call the workbook API. | Git revert alone leaves the wrong live page. |
 | Product feedback about a ticket in this run follows `/sigma-feedback` and returns through `/sigma-implement`. A sentence outside this run is a warning and stays off the workers. | A wait stalls the other tickets. An outside sentence in this run builds work the user did not pick. |
 | yes, accept, or happy print only the `/sigma-merge` fence. This skill does not merge into main. | Skips the user's accept. |
@@ -177,7 +177,7 @@ Copy the sentences from that return. `/sigma-implement` creates the agent branch
 ## Verification
 
 - [ ] A workbook-writing ticket started only after the previous workbook ticket returned.
-- [ ] A second miss did not merge into the factory branch and left it unchanged.
+- [ ] A second miss did not merge into the factory branch and left it unchanged. The reply named the published version that publish reported and did not say the change was absent from the workbook.
 - [ ] A factory revert named the workbook and the published version to restore.
 - [ ] Only requirements lines for tickets in this run were committed on the factory branch.
 - [ ] Feedback about a ticket in this run was returned through `/sigma-implement`. A sentence outside this run was a warning and was not handed to a worker.
