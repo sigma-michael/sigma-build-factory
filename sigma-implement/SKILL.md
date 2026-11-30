@@ -4,12 +4,14 @@ description: >
   /sigma-implement <issue-number> matches one ticket and opens its worktree.
   A stale title stops before the branch, the worktree, and the script.
   One worker follows /sg-tdd, then /sg-pr. A second worker follows
-  /sg-review. A user run is hitl. A review miss waits for which lines to
-  fix. fix means every What does not line. stop stops. A factory run is
-  afk. The first miss sends the review sentences back once. The second
-  miss stays stopped and does not merge into main. When the brief names
-  a factory base, that miss leaves the factory branch unchanged. The
-  script already published the workbook. Ready prints IMPLEMENTATION COMPLETE. A type:ticket
+  /sg-review. Read the ticket Mode line. When that line is afk, the
+  first miss sends the review sentences back once and does not wait.
+  The second miss waits. The last line is Which lines should I fix?
+  only on that second miss. Do not name /sigma-merge. Do not merge
+  the agent branch into the factory branch. A hitl Mode line asks on
+  the first miss. When the brief names a factory base, a second miss
+  leaves the factory branch unchanged. The script already published
+  the workbook. Ready prints IMPLEMENTATION COMPLETE. A type:ticket
   builds from the sentences in its body. A missing requirements line
   does not stop it. A spec or epic is too big and does not build.
   A stale title stays stopped. This skill does not edit scripts
@@ -39,7 +41,7 @@ allowed-tools: [Bash, Read, Glob, Grep]
 
 `/sigma-implement` matches one ticket and opens its worktree. One worker follows `/sg-tdd`, then `/sg-pr`. A second worker follows `/sg-review`. This chat does not edit scripts, except conflict markers in the locked script, and does not judge the diff.
 
-A user run is `hitl`. A review miss waits for which lines to fix. `fix` means every "What does not" line. `stop` stops. A factory run is `afk`. The first miss sends every "What does not" sentence back once and does not ask. The second miss stays stopped and does not merge into main. When the brief names a factory base, that miss leaves the factory branch unchanged. The script already published the workbook.
+A user run reads the ticket Mode line. When that line is `afk`, or the worker brief says `mode: afk`, the first miss sends every "What does not" sentence back once and does not wait. The second miss waits. The last line is `Which lines should I fix?` only on that second miss. Do not name `/sigma-merge`. Do not merge the agent branch into the factory branch. When the brief names a factory base, that miss leaves the factory branch unchanged. The script already published the workbook. When the ticket Mode line is `hitl` and the brief does not say `mode: afk`, the first miss asks which lines to fix. `fix` means every "What does not" line. `stop` stops.
 
 Work happens on branch `agent/{N}-{slug}` in `.worktrees/loop_<YYYY-MM-DD>-<slug>/issue-<N>`, or in the `.worktrees/` path already on that branch. The first worker writes only permitted `scripts/**` paths.
 
@@ -49,7 +51,7 @@ A `type:ticket` builds from the sentences in its body. A missing requirements li
 
 ## When to Use
 
-- **Use when:** the user invokes `/sigma-implement <issue-number>`. That run is `hitl`.
+- **Use when:** the user invokes `/sigma-implement <issue-number>`. Read the ticket Mode line. `afk` does not wait on the first miss. `hitl` asks on the first miss.
 - **Use when:** `/sigma-build-factory` starts this skill with `mode: afk`.
 - **Best after:** `/sigma-to-tickets` has filed a `type:ticket`.
 - **On label `spec` or `type:epic`:** Step 2 sends one flag that the work is too big for one build, then stops. Do not build it. Do not wait for overwrite.
@@ -59,7 +61,7 @@ A `type:ticket` builds from the sentences in its body. A missing requirements li
 
 `$ARGUMENTS` is one GitHub issue number. No number, or more than one number, stops the run. Ask for one issue number.
 
-Mode is `hitl` when the user invokes this skill. Mode is `afk` when the worker brief says `mode: afk`. That brief comes from `/sigma-build-factory`.
+Mode is `afk` when the ticket Mode line is `afk`, or when the worker brief says `mode: afk`. Mode is `hitl` when the ticket Mode line is `hitl` and the brief does not say `mode: afk`. A user invoke with no Mode line stays `hitl`.
 
 The word fix, the word stop, or a quoted "What does not" sentence in this chat is not a new issue number. Step 7 owns that reply.
 
@@ -225,7 +227,9 @@ When mode is `afk` and ticket intent is not met on the first review, do not ask 
 
 When an afk fix returns the same head SHA because an API read-back passed, that return is not a pass. Do not set Result to `pass`. Do not merge the agent branch into the factory branch. Start a fresh `/sg-review`. The pictured miss is met only when that screenshot shows the acceptance. A picture that still misses follows the second-miss stop below.
 
-When ticket intent is not met on the second review, print the table with Intent `Not met`. Do not print `<promise>IMPLEMENTATION COMPLETE</promise>`. Do not name `/sigma-merge`. Do not ask "Which lines should I fix?". Do not start Step 8. Do not merge this agent branch into the factory branch. The script already published the workbook. Leave the factory branch unchanged. Do not merge into main.
+When mode is `afk` and ticket intent is not met on the second review, print the table with Intent `Not met`. The last line is `Which lines should I fix?`. Wait in this chat. Do not name `/sigma-merge`. Do not start Step 8. Do not merge this agent branch into the factory branch. The script already published the workbook. Leave the factory branch unchanged. Do not merge into main.
+
+When mode is `hitl` and ticket intent is not met on the second review, print the table with Intent `Not met`. Do not print `<promise>IMPLEMENTATION COMPLETE</promise>`. Do not name `/sigma-merge`. Do not ask "Which lines should I fix?". Do not start Step 8. Do not merge this agent branch into the factory branch. The script already published the workbook. Leave the factory branch unchanged. Do not merge into main.
 
 The factory reads this row. Do not print it as paragraphs.
 
@@ -235,7 +239,7 @@ In the workbook: Yes or No
 Intent: Met or Not met
 Result: pass | miss | stopped
 
-Done when a met intent with no factory base has printed the table, the promise, the pull request URL, and `Next:` as paragraphs, ends with a fence that contains only `/sigma-merge` and the pull request number, and the return says `pass`, a `pr: none` pass has printed the table and has not printed a fence, a `hitl` miss has printed the table and the last line is `Which lines should I fix?`, and the return says `miss` (`fix` means every other unmet line, `stop` stops), an `afk` first miss has started Step 8, or a second miss or `stop` has stopped and the return says `stopped`.
+Done when a met intent with no factory base has printed the table, the promise, the pull request URL, and `Next:` as paragraphs, ends with a fence that contains only `/sigma-merge` and the pull request number, and the return says `pass`, a `pr: none` pass has printed the table and has not printed a fence, a `hitl` miss has printed the table and the last line is `Which lines should I fix?`, and the return says `miss` (`fix` means every other unmet line, `stop` stops), an `afk` first miss has started Step 8 and has not waited, an `afk` second miss has printed the table and the last line is `Which lines should I fix?` and has not named `/sigma-merge` and has not merged into the factory branch, or a `hitl` second miss or `stop` has stopped and the return says `stopped`.
 
 ### Step 8 - Fixes after review
 
@@ -262,13 +266,13 @@ Done when the reply starts with that sentence and the worker brief contains the 
 | The worker commits only in the ticket worktree. This chat does not edit scripts except conflict markers in the locked script, and does not judge the diff. Do not merge into main. | A commit on the user's branch mixes tickets. A verdict here is not from the build context. |
 | Finish a locked-script conflict before `/sg-tdd` starts. An unmerged path outside the locked script stops. | `/sg-tdd` on markers or stray paths is out of bounds. |
 | A standalone pass names `/sigma-merge` and the pull request number. A `pr: none` pass does not. | A factory pass that names merge skips the batch. A standalone pass with no fence leaves the pull request unmerged. |
-| `hitl` waits for which lines to fix, except when the picture shows the acceptance and the unmet line says the ticket does not change that control. That case prints the pass. `afk` sends every other "What does not" sentence back once. A second miss stays stopped. When the brief names a factory base, that miss leaves the factory branch unchanged. | A second miss that merges ships a page the picture already rejected. Asking which lines to fix for a control the ticket left alone withholds `/sigma-merge`. |
+| `hitl` asks which lines to fix on the first miss, except when the picture shows the acceptance and the unmet line says the ticket does not change that control. That case prints the pass. `afk` sends every "What does not" sentence back once and does not wait. The second `afk` miss waits. The last line is `Which lines should I fix?` only then. Do not name `/sigma-merge`. Do not merge the agent branch into the factory branch. When the brief names a factory base, that miss leaves the factory branch unchanged. | A first `afk` miss that asks stalls the send-back. A second miss that merges ships a page the picture already rejected. |
 | A same head SHA from an API read-back is not `pass`. Start a fresh `/sg-review`. | The factory can merge a page the screenshot still misses. |
 
 ## Verification
 
 - [ ] A standalone pass ended with a fence that contains only `/sigma-merge` and the pull request number. A `pr: none` pass did not print that fence.
 - [ ] When the picture showed the acceptance and the unmet line said the ticket does not change that control, the pass printed and did not ask which lines to fix.
-- [ ] A second `afk` miss left the factory branch unchanged and did not name `/sigma-merge`.
+- [ ] An `afk` first miss started Step 8 and did not wait. An `afk` second miss printed `Which lines should I fix?`, left the factory branch unchanged, and did not name `/sigma-merge`.
 - [ ] An `afk` fix that returned the same head SHA from an API read-back did not set Result to `pass` and started a fresh `/sg-review`.
 - [ ] A merge conflict in the locked script was finished before `/sg-tdd` started. An unmerged path outside that script stopped the run.

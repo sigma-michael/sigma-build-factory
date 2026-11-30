@@ -82,9 +82,9 @@ Replace `--squash` with the flag for the value above. When this invocation names
 
 When the default query fails, stop and report that error. Do not ask the user to name `--squash`, `--rebase`, or `--merge`.
 
-When `gh pr merge` fails, stop the merge sequence and report the number and the error. Do not retry with `--admin` unless this invocation asked for `--admin`. Leave that pull request unmerged.
+When `gh pr merge` fails, run `gh pr view <n> --json number,state` on each earlier number in this invocation. Report which of those numbers are already `MERGED`. Then stop. Do not retry with `--admin` unless this invocation asked for `--admin`. Leave that pull request unmerged.
 
-Done: each named pull request is `MERGED`, or the sequence stopped on the first merge error. The method flag is the repository default, or the one method the user named.
+Done: each named pull request is `MERGED`, or the sequence stopped on the first merge error after reporting which earlier numbers are already `MERGED`. The method flag is the repository default, or the one method the user named.
 
 ### Step 2 - Fast-forward the base
 
@@ -150,3 +150,4 @@ Done: the reply lists merged, removed, and retained.
 - [ ] When the only tracked dirty path was `docs/requirements/REQUIREMENTS.md`, it was copied aside for the fast-forward and put back uncommitted.
 - [ ] Untracked paths outside the merged diff stayed untracked and did not stop `--ff-only`. A tracked dirty path other than the requirements file stopped the fast-forward. An untracked path in the merged diff stopped it.
 - [ ] The merge command had no `--delete-branch`. The remote head was deleted only after a clean worktree was removed and `git branch -d` succeeded. A dirty worktree kept its remote head.
+- [ ] A later `gh pr merge` failure viewed each earlier number and reported which were already `MERGED` before the sequence stopped. The failed pull request stayed unmerged.
