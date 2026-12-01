@@ -251,11 +251,13 @@ The user flags the same acceptance again after a review already passed it.
 
 The first paragraph of the reply is `/sg-review and /sigma-implement both passed a page the user still rejects.`
 
+A new user sentence stops the worker already running on the branch from Step 4. That worker does not push. Do not start the next build until that worker has stopped.
+
 Start the next build on the branch and worktree from Step 4. Do not open a second branch. The worker follows `/sg-tdd`, then `/sg-pr`. The next build brief includes the user's sentence and what the last picture showed. Do not ask the user to pick between the old line and the new one. Do not reopen the issue.
 
 When the worker returns, continue at Step 7. A picture that matches the sentence prints the Step 7 pass. A miss follows the `hitl` or `afk` rule in Step 7.
 
-Done when the reply starts with that sentence and the worker brief contains the user's sentence and what the last picture showed. This skill did not reopen the issue and did not ask the user to pick between the old line and the new one.
+Done when the reply starts with that sentence, the worker already running on that branch has stopped and did not push, and the next worker brief contains the user's sentence and what the last picture showed. This skill did not reopen the issue and did not ask the user to pick between the old line and the new one.
 
 ## Hard rules
 
@@ -267,6 +269,7 @@ Done when the reply starts with that sentence and the worker brief contains the 
 | Finish a locked-script conflict before `/sg-tdd` starts. An unmerged path outside the locked script stops. | `/sg-tdd` on markers or stray paths is out of bounds. |
 | A standalone pass names `/sigma-merge` and the pull request number. A `pr: none` pass does not. | A factory pass that names merge skips the batch. A standalone pass with no fence leaves the pull request unmerged. |
 | `hitl` asks which lines to fix on the first miss, except when the picture shows the acceptance and the unmet line says the ticket does not change that control. That case prints the pass. `afk` sends every "What does not" sentence back once and does not wait. The second `afk` miss waits. The last line is `Which lines should I fix?` only then. Do not name `/sigma-merge`. Do not merge the agent branch into the factory branch. When the brief names a factory base, that miss leaves the factory branch unchanged. | A first `afk` miss that asks stalls the send-back. A second miss that merges ships a page the picture already rejected. |
+| A new user sentence in Step 9 stops the worker already running on that branch. That worker does not push. | A running worker that still pushes records the page the user just rejected. |
 | A same head SHA from an API read-back is not `pass`. Start a fresh `/sg-review`. | The factory can merge a page the screenshot still misses. |
 
 ## Verification
@@ -275,4 +278,5 @@ Done when the reply starts with that sentence and the worker brief contains the 
 - [ ] When the picture showed the acceptance and the unmet line said the ticket does not change that control, the pass printed and did not ask which lines to fix.
 - [ ] An `afk` first miss started Step 8 and did not wait. An `afk` second miss printed `Which lines should I fix?`, left the factory branch unchanged, and did not name `/sigma-merge`.
 - [ ] An `afk` fix that returned the same head SHA from an API read-back did not set Result to `pass` and started a fresh `/sg-review`.
+- [ ] A new user sentence in Step 9 stopped the worker already running on that branch, and that worker did not push.
 - [ ] A merge conflict in the locked script was finished before `/sg-tdd` started. An unmerged path outside that script stopped the run.
