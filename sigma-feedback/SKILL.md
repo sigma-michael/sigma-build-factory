@@ -89,6 +89,8 @@ Done when each return has an issue URL, the return says that title was reused, o
 
 A why-question on a ticket this run built stays a question. The reply asks for the source and the action. A worker starts only after the user names the source and the action. Do not start `/sigma-implement` on the question alone.
 
+A where-question on a ticket this run built states where the change landed. A picture of the place the user checked is the miss. Pass that picture to the worker with the place and the sentence. Do not answer a where-question by asking only for the source and the action.
+
 A sentence about a ticket this run built returns to that worker through `/sigma-implement` in this turn. Pass the sentence, the issue number, the branch, and the worktree. A factory return uses `mode: afk`, `pr: none`, and `base:` set to the factory branch. When that run returns `pass`, merge the agent branch into the open factory branch with `git merge --no-ff`, then push the factory branch. Do not merge into main. An implement return continues the worker already on that branch. Do not print `/sigma-pick-tickets`. Do not open a second branch. Do not start another `/sigma-implement`.
 
 A sentence that is not about a ticket this run built is a warning. Name the open ticket title and the sentence, or say the sentence is a new ticket. Do not hand that sentence to `/sg-create-ticket`. Do not start `/sigma-implement`.
@@ -107,23 +109,25 @@ A note outside a build that names a screen result is ready for implementation. T
 /sigma-pick-tickets
 ```
 
-Do not print either fence in a build. A sentence about a ticket this run built returns to the worker after the user names the source and the action. A why-question stays a question until then. A sentence outside this run is the warning.
+Do not print either fence in a build. A sentence about a ticket this run built returns to the worker after the user names the source and the action. A why-question stays a question until then. A where-question states where the change landed and passes the user's picture as the miss. A sentence outside this run is the warning.
 
 Do not follow `/sigma-to-spec` or `/sigma-to-tickets`.
 
-Done when a why-question on a built ticket stayed a question and did not start a worker, or a sentence about a ticket this run built was returned through `/sigma-implement` after the user named the source and the action and did not print `/sigma-pick-tickets`, or a sentence outside this run printed the warning and did not start a worker, or a complaint outside a build was filed and the reply waited, or an epic was named with `Next skill: /sigma-plan` and was not handed to a worker, or a note outside a build with no screen outcome ended with a fence that contains only `/sigma-plan`, or a note outside a build that names a screen result ended with a fence that contains only `/sigma-pick-tickets` and this run did not start a worker.
+Done when a why-question on a built ticket stayed a question and did not start a worker, or a where-question stated where the change landed and passed the user's picture as the miss, or a sentence about a ticket this run built was returned through `/sigma-implement` after the user named the source and the action and did not print `/sigma-pick-tickets`, or a sentence outside this run printed the warning and did not start a worker, or a complaint outside a build was filed and the reply waited, or an epic was named with `Next skill: /sigma-plan` and was not handed to a worker, or a note outside a build with no screen outcome ended with a fence that contains only `/sigma-plan`, or a note outside a build that names a screen result ended with a fence that contains only `/sigma-pick-tickets` and this run did not start a worker.
 
 ## Hard rules
 
 | Rule | Why / violation looks like |
 |---|---|
 | A why-question on a ticket this run built stays a question. A worker starts only after the user names the source and the action. | A question that starts a worker builds before the user names what to change. |
+| A where-question on a ticket this run built states where the change landed. A picture of the place the user checked is the miss. | Asking only for the source and the action leaves out where the change landed. |
 | A sentence about a ticket this run built returns through `/sigma-implement` after the user names the source and the action. A sentence outside this run is a warning and names the open ticket or a new ticket. A note outside a build is filed through `/sg-create-ticket` and fences `/sigma-plan` or `/sigma-pick-tickets`. | An outside sentence in the factory run builds work this run did not pick. A warning that starts a worker does the same. |
 | File, update, and list tickets through `/sg-create-ticket`. Leave requirements and the spec unchanged. | A direct `gh` call skips the only writer. A requirements edit lets an older line outlast the note. |
 
 ## Verification
 
 - [ ] A why-question on a built ticket stayed a question. A worker started only after the user named the source and the action.
+- [ ] A where-question stated where the change landed. The user's picture was the miss. The reply did not ask only for the source and the action.
 - [ ] A sentence about a ticket this run built returned through `/sigma-implement` and did not print `/sigma-pick-tickets`.
 - [ ] A sentence outside this run printed the warning, named the open ticket or a new ticket, and did not start a worker.
 - [ ] A note outside a build was filed through `/sg-create-ticket` and fenced `/sigma-plan` or `/sigma-pick-tickets`. An open ticket for that screen was an update.
