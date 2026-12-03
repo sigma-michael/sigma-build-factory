@@ -103,7 +103,7 @@ When this chat has no factory branch and no `agent/` worktree, the note is alrea
 /sigma-plan
 ```
 
-A note outside a build that names a screen result is ready for implementation. The reply says the ticket is ready. The fence contains only the command. Do not put `Next:` inside the fence. Do not follow it. Do not start `/sigma-implement` in this chat. Do not add a label. The mark is that next line.
+A note outside a build that names a screen result is ready for implementation. For each filed ticket, print two lines. The first line is `TICKET-<number>: <title>`. `<number>` is the GitHub issue number `/sg-create-ticket` returned. `<title>` is the human-readable name after `TICKET: ` on that issue. The second line is one clear sentence, the acceptance. A blank line separates tickets. Do not join the title and the sentence on one line. Do not use bullet points. The issue title on GitHub stays `TICKET: <name>`. The fence contains only the command. Do not put `Next:` inside the fence. Do not follow it. Do not start `/sigma-implement` in this chat. Do not add a label. The mark is that next line.
 
 ```
 /sigma-pick-tickets
@@ -121,6 +121,7 @@ Done when a why-question on a built ticket stayed a question and did not start a
 |---|---|
 | A why-question on a ticket this run built stays a question. A worker starts only after the user names the source and the action. | A question that starts a worker builds before the user names what to change. |
 | A where-question on a ticket this run built states where the change landed. A picture of the place the user checked is the miss. | Asking only for the source and the action leaves out where the change landed. |
+| A ready ticket is printed as `TICKET-<number>: <title>` and one clear sentence on the next line. The number is the GitHub issue number. | A `TICKET:` line with no number, or the title and the sentence on one line, hides which issue is ready. |
 | A sentence about a ticket this run built returns through `/sigma-implement` after the user names the source and the action. A sentence outside this run is a warning and names the open ticket or a new ticket. A note outside a build is filed through `/sg-create-ticket` and fences `/sigma-plan` or `/sigma-pick-tickets`. | An outside sentence in the factory run builds work this run did not pick. A warning that starts a worker does the same. |
 | File, update, and list tickets through `/sg-create-ticket`. Leave requirements and the spec unchanged. | A direct `gh` call skips the only writer. A requirements edit lets an older line outlast the note. |
 
@@ -128,6 +129,7 @@ Done when a why-question on a built ticket stayed a question and did not start a
 
 - [ ] A why-question on a built ticket stayed a question. A worker started only after the user named the source and the action.
 - [ ] A where-question stated where the change landed. The user's picture was the miss. The reply did not ask only for the source and the action.
+- [ ] Each ready ticket was `TICKET-<number>: <title>` and one clear sentence on the next line. The number was the GitHub issue number. The title and the sentence were not on one line.
 - [ ] A sentence about a ticket this run built returned through `/sigma-implement` and did not print `/sigma-pick-tickets`.
 - [ ] A sentence outside this run printed the warning, named the open ticket or a new ticket, and did not start a worker.
 - [ ] A note outside a build was filed through `/sg-create-ticket` and fenced `/sigma-plan` or `/sigma-pick-tickets`. An open ticket for that screen was an update.
