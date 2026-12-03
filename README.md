@@ -78,20 +78,6 @@ Each command is one sentence here. The step lives in that skill.
 
 `/sg-create-ticket` is the only arrow into GitHub.
 
-## Where files go
-
-The work repo is the project you are building. This pack does not hold that project’s requirements or scripts.
-
-| Path | Who writes it |
-|---|---|
-| `AGENTS.md`, `docs/README.md`, `.gitignore` | `/sigma-init-docs` |
-| `docs/requirements/REQUIREMENTS.md` | `/sigma-plan` |
-| `docs/reviews/<date>-<topic>.md` | `/sigma-unslop` |
-| `scripts/**` named in the ticket | `/sg-tdd` |
-| GitHub issues | `/sg-create-ticket` |
-
-If a file fits none of these, the agent asks. It does not invent a new document.
-
 ## License
 
 [MIT](LICENSE). Copyright (c) 2026 Michael Khmelik. You can use, copy, and change this pack, including in commercial work. Keep the copyright notice with your copy.
