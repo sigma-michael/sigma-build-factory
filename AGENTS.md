@@ -16,10 +16,6 @@ A workbook contents script follows `sg-workbooks`. A data-model script follows `
 
 Each command stops and names the next command. The step lives in the skill. This file is the map.
 
-A question is asked in the chat. It is not a question card.
-
-A next command is a fenced code block. The fence contains only the command.
-
 `/sigma-init-docs` → `/sigma-plan` → `/sigma-to-spec` → `/sigma-to-tickets` → `/sg-create-ticket` → GitHub → `/sigma-pick-tickets` → `/sigma-build-factory` → `/sigma-merge`
 
 `/sigma-feedback` files a note outside a build through `/sg-create-ticket`. In a factory or implement chat, a sentence about a ticket this run built returns to that worker. A sentence outside this run is a warning. `/sigma-unslop-docs` rewrites one spec from the code. Those lanes do not call each other. `/sigma-retro` is optional. Merge does not wait for it.
