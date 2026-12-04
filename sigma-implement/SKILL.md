@@ -186,7 +186,7 @@ The reply is one table. Each field is its own row. Do not put Ticket, Done, In t
 | In the workbook | Yes or No |
 | Intent | Met or Not met |
 
-Done is one sentence. The ready line names the page the review opened. In the workbook is Yes only when that page is the page the ticket names and the picture shows the fix after a full refresh of the latest published page. When the review opened a different page, In the workbook is No. Intent is Met or Not met.
+Done is one sentence. The ready line names the page the review opened. In the workbook is Yes only when that page is the page the ticket names and the picture shows the fix after a full refresh of the latest published page. When the review opened a different page, In the workbook is No. When the acceptance names elements and no page, In the workbook is Yes when the screenshot shows those elements in the published workbook. The ready line names the published workbook. A screenshot that does not show those elements is No. Intent is Met or Not met.
 
 When ticket intent is met, Result is `pass`. Do not ask a question on a pass. Do not start Step 8.
 
@@ -243,6 +243,8 @@ Done when a met intent with no factory base has printed the table, the promise, 
 
 ### Step 8 - Fixes after review
 
+An automatic first send-back does not start when the only miss is that the review never opened a page. Do not start `/sg-tdd` for that miss. The reply says the review never opened a page.
+
 The sentences from Step 7 use the branch and worktree from Step 4. Do not open a second branch. Start a new worker. That worker follows `/sg-tdd`, then `/sg-pr`. Pass those sentences only. A quoted reply passes the quoted "What does not" sentences. The word fix, and an `afk` first miss, pass every "What does not" sentence. The permitted paths stay the list from Step 5. `/sg-pr` returns the open pull request and does not open a second one. Return to Step 7 once. A return with the same head SHA is not a pass. Step 7 starts a fresh `/sg-review`. Do not judge the diff in this chat. A factory run still calls `/sigma-implement` once per ticket. This loop stops a false done from advancing the next ticket.
 
 ### Step 9 - User flags the same acceptance after a pass
@@ -270,6 +272,8 @@ Done when the reply starts with that sentence, the worker already running on tha
 | A standalone pass names `/sigma-merge` and the pull request number. A `pr: none` pass does not. | A factory pass that names merge skips the batch. A standalone pass with no fence leaves the pull request unmerged. |
 | `hitl` asks which lines to fix on the first miss, except when the picture shows the acceptance and the unmet line says the ticket does not change that control. That case prints the pass. `afk` sends every "What does not" sentence back once and does not wait. The second `afk` miss waits. The last line is `Which lines should I fix?` only then. Do not name `/sigma-merge`. Do not merge the agent branch into the factory branch. When the brief names a factory base, that miss leaves the factory branch unchanged. | A first `afk` miss that asks stalls the send-back. A second miss that merges ships a page the picture already rejected. |
 | A new user sentence in Step 9 stops the worker already running on that branch. That worker does not push. | A running worker that still pushes records the page the user just rejected. |
+| An automatic first send-back does not start when the only miss is that the review never opened a page. | A send-back for an unopened page starts a script the review never saw. |
+| When the acceptance names elements and no page, In the workbook is Yes when the screenshot shows those elements in the published workbook. | Yes was withheld because the ticket named no page. |
 | The ready line names the page the review opened. In the workbook is Yes only when that page is the page the ticket names and the picture shows the fix. A different page is No. | A ready line that says the fix is in the workbook hides a review that opened a different page. |
 | A same head SHA from an API read-back is not `pass`. Start a fresh `/sg-review`. | The factory can merge a page the screenshot still misses. |
 
@@ -280,5 +284,7 @@ Done when the reply starts with that sentence, the worker already running on tha
 - [ ] An `afk` first miss started Step 8 and did not wait. An `afk` second miss printed `Which lines should I fix?`, left the factory branch unchanged, and did not name `/sigma-merge`.
 - [ ] An `afk` fix that returned the same head SHA from an API read-back did not set Result to `pass` and started a fresh `/sg-review`.
 - [ ] The ready line named the page the review opened. In the workbook was No when that page was a different page from the one the ticket names.
+- [ ] When the acceptance named elements and no page, In the workbook was Yes because the screenshot showed those elements in the published workbook.
+- [ ] An automatic first send-back did not start when the only miss was that the review never opened a page.
 - [ ] A new user sentence in Step 9 stopped the worker already running on that branch, and that worker did not push.
 - [ ] A merge conflict in the locked script was finished before `/sg-tdd` started. An unmerged path outside that script stopped the run.

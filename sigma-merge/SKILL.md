@@ -90,7 +90,7 @@ Done: each named pull request is `MERGED`, or the sequence stopped on the first 
 
 Run git from the main checkout. The main checkout is the `git worktree list` path that is not under `.worktrees/`. A current directory under `.worktrees/` cannot remove that worktree.
 
-When `git -C <main> status --porcelain` lists a tracked path other than `docs/requirements/REQUIREMENTS.md`, stop and report those lines. Do not stash.
+When `git -C <main> status --porcelain` lists a tracked path other than `docs/requirements/REQUIREMENTS.md`, stop and report those lines. Do not stash. When that stop is for an already merged pull request, the reply says a later invocation of the same number only runs cleanup. The pull request stays merged. Do not merge it again.
 
 When the only tracked dirty path is `docs/requirements/REQUIREMENTS.md`, copy that file aside, fast-forward, and copy it back so it stays uncommitted. Do not commit it. Do not stash any other path.
 
@@ -142,6 +142,7 @@ Done: the reply lists merged, removed, and retained.
 | Merge only pull request numbers named in this invocation or in the reply in this chat. | `gh pr list` is not permission. |
 | Fast-forward the main checkout with `--ff-only`. When the only tracked dirty path is `docs/requirements/REQUIREMENTS.md`, copy it aside, fast-forward, then put it back uncommitted. When every other dirty path is untracked and outside the merged diff, fast-forward and leave those files untracked. A tracked dirty path other than that file stops. An untracked path in the merged diff stops. Do not stash. | A tracked edit needs a human. Stashing hides work. An untracked file outside the diff left the checkout behind the merge. |
 | Remove a `.worktrees/` path only when porcelain is empty. Delete the local branch with `git branch -d` only. Delete the remote head only after that clean removal and that local delete. | `--delete-branch` on the merge removed the local branch before the worktree check. `--force` drops uncommitted work. |
+| When a dirty checkout stops the fast-forward of an already merged pull request, the reply says a later invocation of the same number only runs cleanup. | The reply left the user to merge a pull request that was already merged. |
 | Report cleanup and stop. Do not build or review. | The next lane is not this command. |
 
 ## Verification
@@ -150,4 +151,5 @@ Done: the reply lists merged, removed, and retained.
 - [ ] When the only tracked dirty path was `docs/requirements/REQUIREMENTS.md`, it was copied aside for the fast-forward and put back uncommitted.
 - [ ] Untracked paths outside the merged diff stayed untracked and did not stop `--ff-only`. A tracked dirty path other than the requirements file stopped the fast-forward. An untracked path in the merged diff stopped it.
 - [ ] The merge command had no `--delete-branch`. The remote head was deleted only after a clean worktree was removed and `git branch -d` succeeded. A dirty worktree kept its remote head.
+- [ ] A dirty stop on an already merged pull request said a later invocation of the same number only runs cleanup. The pull request was not merged again.
 - [ ] A later `gh pr merge` failure viewed each earlier number and reported which were already `MERGED` before the sequence stopped. The failed pull request stayed unmerged.
