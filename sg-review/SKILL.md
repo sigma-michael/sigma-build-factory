@@ -53,7 +53,7 @@ Read the parent SPEC with `gh issue view`. The Context section has the spec numb
 
 Record the acceptance ids and the script paths the ticket names. Those paths are the scripts in bounds. When the ticket names none, use the parent SPEC scripts in bounds. When the ticket and the spec name none, use the locked paths `/sigma-implement` passed. Those paths are in bounds.
 
-Done: ticket number, acceptance ids, script paths, and branch name are recorded. A missing parent SPEC or a missing requirements doc stays in the report. Name `/sigma-to-spec` or `/sigma-plan`, and why. Then judge the diff against the ticket's own acceptance lines.
+Done: ticket number, acceptance ids, script paths, and branch name are recorded. A missing parent SPEC or a missing requirements doc stays in the report. When the ticket already has an acceptance sentence and no spec number, the review Note names neither `/sigma-plan` nor `/sigma-to-spec`. Judge the ticket's own acceptance lines. A missing acceptance sentence still names the planning command, and why.
 
 ### Step 3 - Read the branch diff
 
@@ -86,6 +86,8 @@ An empty preview caused by a control the browser did not commit is not evidence 
 When the picture shows the acceptance the ticket asks for, and the unmet line is a control the ticket says not to change, mark that id met. Cite what the picture shows. Do not mark ticket intent not met for that control. What does not stays none for that line. Return the verdict to `/sigma-implement`.
 
 When the picture still shows the earlier popup because a required control is empty, mark the later branch met. Cite the popup and the empty control. Do not mark that later branch missing because the popup is still on screen.
+
+When the acceptance names an element and no page, open the published workbook and screenshot that element. Mark the id from that picture. Do not mark the page unseen before that screenshot.
 
 When the page cannot be opened, mark the id missing. Say the page was not seen. Do not use the script pass line instead.
 
@@ -177,6 +179,8 @@ Write each sentence so a person can read it. Name the drawer, the header, or the
 | An empty preview from a control the browser did not commit is not a failed append when the destination list already shows the row. | Uncommitted preview is not proof the row is missing. |
 | When the picture shows the acceptance, a control the ticket says not to change stays met. | A hidden control the ticket left alone is not a miss. |
 | When the picture still shows the earlier popup because a required control is empty, mark the later branch met. | The empty control left the earlier popup up, and the later branch was marked missing. |
+| When the acceptance names an element and no page, open the published workbook and screenshot that element before marking the page unseen. | The page was marked unseen before the named element was pictured. |
+| When the ticket already has an acceptance sentence and no spec number, the Note names neither `/sigma-plan` nor `/sigma-to-spec`. | A planning command on a ticket that already has an acceptance sends the run back to planning. |
 | Full refresh the workbook, confirm the latest published version is on screen, then review that picture, then decide. A picture from before the refresh does not count. No PUT, POST, checkout, commit, push, or any edit of the work repo or workbook. | A stale tab marked the ticket unmet while the latest page already showed the acceptance. A PUT changes what you are judging. |
 
 ## Verification
@@ -187,4 +191,6 @@ Write each sentence so a person can read it. Name the drawer, the header, or the
 - [ ] When the picture still showed the earlier popup because a required control was empty, the later branch stayed met.
 - [ ] A control the ticket says not to change stayed met when the picture showed the acceptance. Ticket intent was not marked unmet for that control.
 - [ ] When the handoff named one returned sentence, that sentence was the only line marked. An unmet earlier acceptance line stayed in the topic and did not mark ticket intent unmet.
+- [ ] When the acceptance named an element and no page, the review screenshotted that element in the published workbook before it marked the page unseen.
+- [ ] When the ticket already had an acceptance sentence and no spec number, the Note named neither `/sigma-plan` nor `/sigma-to-spec`.
 - [ ] No file edit, commit, push, or pull request in this chat.
