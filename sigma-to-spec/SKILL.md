@@ -70,6 +70,10 @@ A list of testing decisions that were made. Include:
   - **Tier 3 — Data oracles & visual/interactive review**: data exports (`export`/`download`) when numeric values or row grain matter, plus visual review (`wb-rep.rb render` PNGs and full-refresh browser screenshots for interactive controls or writeback)
 - Prior art for verification (similar checks, fixtures, or grain assertions already in the repo)
 
+## Acceptance
+
+Numbered, verifiable acceptance sentences with stable IDs (`A1.`, `A2.`, ...) that downstream tickets in `/sigma-to-tickets` can copy verbatim.
+
 ## Out of Scope
 
 A description of the things that are out of scope for this spec.
