@@ -4,20 +4,20 @@ Read this file before you add a file. The layout is closed.
 
 ## Lane
 
-`/sigma-init-docs` → `/sigma-plan` → `/sigma-to-spec` → `/sigma-to-tickets` → `/sg-create-ticket` → GitHub → `/sigma-pick-tickets` → `/sigma-build-factory` → `/sigma-merge`
+`/sigma-init-docs` → `/sigma-plan` → `/sigma-to-spec` → `/sigma-to-tickets` → `/sigma-pick-tickets` → `/sigma-implement` or `/sigma-build-factory` → `/sigma-feedback` → `/sigma-merge`
 
-`/sigma-feedback` files a ticket or an epic and does not edit requirements or a spec. `/sigma-unslop-docs` rewrites one spec from the code. Those two lanes do not call each other. `/sigma-retro` is optional. Merge does not wait for it.
+All specs and tickets live on GitHub via `/sg-create-ticket` (not repo markdown issues). `/sigma-unslop-tickets` also writes through `/sg-create-ticket`; it is optional and not a required hop between `/sigma-to-tickets` and `/sigma-pick-tickets`.
 
-`/sigma-unslop-tickets` also points at `/sg-create-ticket`. It is optional. It is not a required hop between `/sigma-to-tickets` and `/sigma-pick-tickets`.
+Each command stops and names the next command. The step lives in the skill.
 
-Each command stops and names the next command. The step lives in the skill. A factory or implement chat returns a feedback note to that worker. A standalone note fences `/sigma-plan` or `/sigma-pick-tickets`.
+`/sigma-feedback` runs ONLY at the end of `/sigma-implement` or `/sigma-build-factory`, when that run hands it the note and the tickets built in that run. Never invoke it standalone: typed alone with no build handoff, it stops and does not file a ticket. An in-scope note about a built ticket returns to that worker through `/sigma-implement` on its existing branch; an out-of-scope note is filed via `/sg-create-ticket` as a new ticket whose body says `Next command: /sigma-plan`. `/sigma-feedback` and `/sigma-unslop-docs` do not call each other. `/sigma-retro` is optional; merge does not wait for it.
 
-Four entrances are parallel.
+Four parallel maintenance entrances exist:
 
-1. `/sigma-feedback` files the note and returns it to an open worker, or fences `/sigma-plan` or `/sigma-pick-tickets`.
-2. The user types `/sigma-unslop-tickets` to repair open tickets. A yes writes through `/sg-create-ticket`. The reply names `/sigma-pick-tickets`.
-3. The user types `/sigma-unslop`. That command writes one review and stops.
-4. The user types `/sigma-unslop-docs`. That command rewrites one spec from the code and the passing tests. A closed ticket with no code is left out.
+1. The user types `/sigma-unslop-tickets` to repair open tickets. A yes writes through `/sg-create-ticket`. The reply names `/sigma-pick-tickets`.
+2. The user types `/sigma-unslop`. That command writes one review and stops.
+3. The user types `/sigma-unslop-docs`. That command rewrites one spec from the code and the passing tests. A closed ticket with no code is left out.
+4. The user types `/sigma-retro` after a factory or implement run. It lists skill fixes and writes nothing until one row is picked. Merge does not wait for it.
 
 ## How a build finishes
 
@@ -33,11 +33,17 @@ Four entrances are parallel.
 6. A second flag of a passed acceptance opens with: `/sg-review and /sigma-implement both passed a page the user still rejects.`
 7. Topic pickup reads the Topic line, the parent spec, and the numbered requirements line. The other tickets in the wave still start.
 
-## Code
+## Repo layout and code representations
 
-`scripts/` is the only code home. Each file is an API call named in the ticket. `/sg-tdd` commits that file. `/sigma-implement` starts that skill.
+This repo holds Sigma YAML/JSON code representations and helper scripts across three directories, published via `/sg-api`, `/sg-workbooks`, and `/sg-data-models`:
 
-An application tree or a second code folder has no row in the write-scope table. Ask.
+- `workbooks/` — element-level YAML workbook specs managed by `/sg-workbooks` (`wb-rep.rb`).
+- `data-models/` — JSON data-model specs (`spec.json`) managed by `/sg-data-models`.
+- `scripts/` — optional helper, seed, or data-oracle scripts.
+
+When an API token is required, authenticate via `/sg-api` first. `/sg-tdd` commits the files named in the ticket; `/sigma-implement` starts that skill.
+
+Any other code folder has no row in the write-scope table. Ask.
 
 ## Write scope
 
@@ -46,7 +52,9 @@ An application tree or a second code folder has no row in the write-scope table.
 | `AGENTS.md`, `docs/README.md`, `.gitignore` | `/sigma-init-docs` |
 | `docs/requirements/REQUIREMENTS.md` | `/sigma-plan` |
 | `docs/reviews/<date>-<topic>.md` | `/sigma-unslop` (not created up front) |
-| `scripts/**` named in the ticket | `/sg-tdd` |
+| `workbooks/**` (element-level YAML workbook specs, managed by `/sg-workbooks` / `wb-rep.rb`) | `/sg-tdd` |
+| `data-models/**` (JSON data-model specs `spec.json`, managed by `/sg-data-models`) | `/sg-tdd` |
+| `scripts/**` (optional helper, seed, or data-oracle scripts) named in the ticket | `/sg-tdd` |
 | GitHub issues | `/sg-create-ticket` only |
 
 If nothing fits, ask. Do not invent a path. Do not create a loose file at `docs/` root, a new top-level doc folder, or a `-vN` filename.
@@ -55,4 +63,4 @@ The only file at `docs/` root is `docs/README.md`.
 
 ## Scaffold
 
-This command writes `AGENTS.md`, `docs/README.md`, `docs/requirements/REQUIREMENTS.md` (headings only, until `/sigma-plan`), and `scripts/.gitkeep`. It writes `.gitignore` (`.DS_Store` and `.worktrees/`) only when that file is missing. It does not create `docs/reviews/`.
+This command writes `AGENTS.md`, `docs/README.md`, `docs/requirements/REQUIREMENTS.md` (headings only, until `/sigma-plan`), and empty-directory markers `workbooks/.gitkeep`, `data-models/.gitkeep`, and `scripts/.gitkeep` when each directory has no files. It writes `.gitignore` (`.DS_Store`, `.worktrees/`, `.env`, and `renders/`) only when that file is missing. It does not create `docs/reviews/` or `GLOSSARY.md`.
