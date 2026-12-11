@@ -1,12 +1,14 @@
 ---
 name: sg-pr
-description: "/sg-pr: Use when writing a PR body."
+description: "/sg-pr: Formats a Sigma PR body and opens or updates the GitHub pull request via `gh pr`."
 user-invocable: false
 ---
 
 # /sg-pr
 
 Source: Adapted from mattpocock/skills (MIT).
+
+Format the PR body using the template and section guidance below, then open or update the GitHub pull request via `gh pr` (see **Opening or updating the PR**).
 
 Use this template for writing the PR body:
 
@@ -216,3 +218,22 @@ The blast radius is the potential impact or scope of the changes introduced by t
 - **Input-table schema changes:** column, key, or writeback-action edits affecting live user-entered rows or downstream joins.
 - **Publish scope:** overwriting a published workbook vs. editing a draft or adding a new isolated page.
 - **Control and grain shifts:** filter, control, or join-grain changes altering KPI totals or row counts across linked elements.
+
+## Opening or updating the PR
+
+After formatting the PR body with the template above, open or update the pull request via `gh pr`:
+
+1. **Confirm the head branch is pushed:** Check the current branch (`git rev-parse --abbrev-ref HEAD`). Never push `main` or `master`. Push the feature branch with `git push -u origin HEAD` if it is not yet published or has unpushed commits.
+2. **Check for an existing open PR:** Run `gh pr list --head <branch> --state open --json number,url,isDraft` to see whether an open PR already exists for the head branch.
+3. **Write the formatted body to a temporary file:** Save the rendered PR markdown to a temp file (e.g. `mktemp /tmp/sg-pr-body.XXXXXX.md`) and pass it via `--body-file` so special characters, backticks, and fenced code blocks stay intact.
+4. **Create a new PR when none exists:** Run:
+   ```bash
+   gh pr create --base <default> --head <branch> --title "<title>" --body-file <file>
+   ```
+   Add `--draft` only when the caller explicitly asks for a draft PR.
+5. **Update an existing open PR:** Run:
+   ```bash
+   gh pr edit <number> --body-file <file>
+   ```
+   When the caller asks to mark an existing draft PR ready for review, also run `gh pr ready <number>`.
+6. **Return the PR number and URL:** Report the exact PR number and URL to the caller (and remove the temp body file). Do **not** merge the PR — merging is handled by `/sigma-merge-and-clean`.

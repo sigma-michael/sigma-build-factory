@@ -64,7 +64,7 @@ Read [CONVENTIONS.md](CONVENTIONS.md) before a create or an edit. That file hold
 - **Reopen:** `/sigma-feedback` or `/sigma-to-tickets` hands `action: reopen` for a closed ticket. Run `gh issue reopen` on that number, then write the acceptance sentence the caller passed. When the title already exists, reuse that issue. Do not file a second issue. Any other caller stops.
 - **Ticket cleanup:** `/sigma-unslop-tickets` asks for `list-tickets`. That list is every `type:ticket` and every `type:epic`. After the user says yes to the repair list, it hands `action: close` or `action: update`. Close, edit, or add `blockedBy` on that ticket. Do not create.
 - **Pickup:** `/sigma-pick-tickets` asks for `list-tickets`. Return the list. A close, update, create, or reopen from that caller stops.
-- **Spec rewrite:** `/sigma-unslop-docs` hands `action: update` and `kind: spec`. Edit that spec body. `kind: ticket` or `kind: epic` from that caller stops. Do not create.
+- **Spec rewrite:** `/sigma-unslop-docs` may ask for `list-tickets` and hands `action: update` and `kind: spec`. Edit that spec body. `kind: ticket`, `kind: epic`, `action: close`, or `action: create` from that caller stops. Do not create.
 - **Do not use when:** `/sigma-plan` asks to create, close, or reopen. Return the list and stop. Do not implement, review, or merge.
 
 ## Input
@@ -77,11 +77,11 @@ The user's yes is a reply in this session. These replies count as yes, and they 
 - `/sigma-to-tickets` after the user said yes to grain and blockers
 - `/sigma-to-spec` or `/sigma-to-tickets` after the user said yes to the assumption in `/sigma-plan`, for the named ids only. That yes does not create a spec or a ticket.
 
-File a body `/sigma-to-spec` or `/sigma-to-tickets` confirmed in this session, or a ticket or epic `/sigma-feedback` handed with `action: create`. `action: update` from `caller: sigma-feedback` with an open ticket number edits that body and does not create. Any other update from that caller stops. A draft from this chat has no filing yes. A handoff with `caller: sigma-feedback` and `action: list-specs`, `action: list-tickets`, or `action: view` returns the list or the issue and does not file. `action: create` with `kind: spec` from that caller stops. A feedback ticket or epic may have no parent. `action: reopen` from `caller: sigma-feedback` or `caller: sigma-to-tickets` reopens that issue and writes the acceptance sentence the caller passed. Any other caller with `action: reopen` stops. A handoff with `caller: sigma-unslop-tickets` or `caller: sigma-pick-tickets` and `action: create` stops. A cleanup close or update is not a filing yes for a new spec or ticket.
+File a body `/sigma-to-spec` or `/sigma-to-tickets` confirmed in this session, or a ticket or epic `/sigma-feedback` handed with `action: create`. `action: update` from `caller: sigma-feedback` with an open ticket number edits that body and does not create. Any other update from that caller stops. A draft from this chat has no filing yes. A handoff with `caller: sigma-feedback` and `action: list-specs`, `action: list-tickets`, or `action: view` returns the list or the issue and does not file. `action: create` with `kind: spec` from that caller stops. A feedback ticket or epic may have no parent. `action: reopen` from `caller: sigma-feedback` or `caller: sigma-to-tickets` reopens that issue and writes the acceptance sentence the caller passed. Any other caller with `action: reopen` stops. `caller: sigma-unslop-docs` may ask for `list-tickets` and may pass `action: update` with `kind: spec` ONLY (`kind: ticket`, `kind: epic`, `action: close`, or `action: create` from that caller stops). A handoff with `caller: sigma-unslop-tickets` (which hands splits to `/sigma-to-tickets`), `caller: sigma-unslop-docs`, or `caller: sigma-pick-tickets` and `action: create` stops. A cleanup close or update is not a filing yes for a new spec or ticket.
 
 ## Issue contract
 
-- **SPEC:** title `SPEC: <name>`, label `spec`, no parent. Body: what this feature is, what it is not, acceptance ids, script globs under `scripts/`, out of scope. No open questions.
+- **SPEC:** title `SPEC: <name>`, label `spec`, no parent. Body: what this feature is, what it is not, acceptance ids, `## In-scope paths` globs (`workbooks/<slug>/**`, `data-models/<slug>/**`, and optional `scripts/**`; legacy `## Scripts in bounds` is still tolerated when reading older issues), out of scope. No open questions.
 - **EPIC:** title `EPIC: <name>`, label `type:epic`. Parent is the SPEC.
 - **TICKET:** title `TICKET: <name>`, label `type:ticket` plus `agent:hitl` or `agent:afk`. Parent is an EPIC or the SPEC. A handoff with no parent stops, except `caller: sigma-feedback`. A feedback ticket may have no parent. Body sections: Context, Acceptance, Out of scope, Branch `agent/{N}-{slug}`, Mode `hitl` or `afk`. Acceptance is the note when the caller is `/sigma-feedback`. Otherwise acceptance is copied from the spec. The name after `TICKET: ` says what a person can see or do, names the screen and the result in present tense and plain words, stays one short name, and is not a copy of the acceptance line when that line is hard to say out loud. The example is in [CONVENTIONS.md](CONVENTIONS.md).
 
@@ -108,7 +108,7 @@ gh issue list --repo "$REPO" --label spec --state all --limit 50 \
 
 `view` runs `gh issue view <N> --repo "$REPO" --json number,title,labels,state,url,body`.
 
-`list-tickets` with `caller: sigma-unslop-tickets`, `caller: sigma-pick-tickets`, `caller: sigma-plan`, `caller: sigma-to-tickets`, or `caller: sigma-feedback` runs:
+`list-tickets` with `caller: sigma-unslop-tickets`, `caller: sigma-unslop-docs`, `caller: sigma-pick-tickets`, `caller: sigma-plan`, `caller: sigma-to-tickets`, or `caller: sigma-feedback` runs:
 
 ```bash
 gh issue list --repo "$REPO" --state all --limit 200 \
@@ -144,7 +144,7 @@ A `gh` failure returns `comment failed` for each remaining id. Do not run `gh is
 
 Done when the caller has `commented`, `already marked`, or `comment failed` for each handed id. Do not continue to Step 3.
 
-`close` or `update` with `caller: sigma-unslop-tickets` runs only after `/sigma-unslop-tickets` confirmed that item in this session. `action: update` with `caller: sigma-feedback` and an open ticket number edits that body and does not create. Write the new acceptance sentence with `gh issue edit <N> --repo "$REPO" --body-file "$f"`. Do not change parent. Do not file a second issue. A missing number returns `update failed`. Any other `action: update` from that caller stops. Done when the return is `updated` or `update failed`. Do not continue to Step 3. A caller other than `sigma-unslop-tickets` and that feedback update stops on `action: close` or `action: update`, including `caller: sigma-pick-tickets`. `action: create` from `sigma-unslop-tickets` or `sigma-pick-tickets` stops. Do not create a spec or a ticket.
+`close` or `update` with `caller: sigma-unslop-tickets` runs only after `/sigma-unslop-tickets` confirmed that item in this session. `action: update` with `caller: sigma-feedback` and an open ticket number edits that body and does not create. Write the new acceptance sentence with `gh issue edit <N> --repo "$REPO" --body-file "$f"`. Do not change parent. Do not file a second issue. A missing number returns `update failed`. Any other `action: update` from that caller stops. Done when the return is `updated` or `update failed`. Do not continue to Step 3. `action: update` with `caller: sigma-unslop-docs` and `kind: spec` ONLY edits that spec body with `gh issue edit <N> --repo "$REPO" --body-file "$f"`. Do not change parent. Do not file a second issue. A missing number returns `update failed`. `kind: ticket`, `kind: epic`, `action: close`, or `action: create` from `caller: sigma-unslop-docs` stops. Done when the return is `updated` or `update failed`. Do not continue to Step 3. A caller other than `sigma-unslop-tickets` stops on `action: close`, and a caller other than `sigma-unslop-tickets`, that `sigma-feedback` open-ticket update, or `sigma-unslop-docs` with `kind: spec` stops on `action: update`, including `caller: sigma-pick-tickets`. `action: create` from `sigma-unslop-tickets` (which hands splits to `/sigma-to-tickets`), `sigma-unslop-docs`, or `sigma-pick-tickets` stops. Do not create a spec or a ticket.
 
 A close runs on that number only. Do not close the parent spec. A missing number returns `close failed`.
 
@@ -278,4 +278,5 @@ When the caller is another skill, stop there. That skill names the next command.
 - [ ] Repo is the work repo, not `sigma-build-factory`; otherwise the run stalls at Step 1.
 - [ ] `sigma-feedback` `action: update` on an open ticket number would edit that body, not create a second issue.
 - [ ] `sg-tdd` `action: comment` would leave the issue body unchanged.
+- [ ] `sigma-unslop-docs` `list-tickets` succeeds, `action: update` with `kind: spec` edits that spec body, and `kind: ticket`, `kind: epic`, `action: close`, or `action: create` stops.
 - [ ] Filing without a session confirm from the Input yes cases would stall at Step 3.
