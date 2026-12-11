@@ -43,6 +43,26 @@ Give each ticket its **blocking edges**: the other tickets that must complete be
 
 **Wide refactors are the exception to vertical slicing.** A **wide refactor** is one mechanical change (rename a column, retype a shared symbol) whose **blast radius** fans across the whole codebase, so a single edit breaks thousands of call sites at once and no vertical slice can land green. Don't force it into a tracer bullet; sequence it as **expand–contract**. First expand: add the new form beside the old so nothing breaks. Then migrate the call sites over in batches sized by blast radius (per package, per directory), each batch its own ticket blocked by the expand, keeping CI green batch to batch because the old form still exists. Finally contract: delete the old form once no caller remains, in a ticket blocked by every migrate batch. When even the batches can't stay green alone, keep the sequence but let them share an integration branch that all block a final integrate-and-verify ticket; green is promised only there.
 
+### 3.5. Blast Radius Review (parallel read-only sub-agents)
+
+**Mandatory before Step 4.** Do not present candidate slices to the user until parallel read-only sub-agents have audited the full blast radius across the repo and ticket tracker.
+
+**Why this is mandatory in Sigma:** Workbook actions (`insert-rows`, `update-rows`, `delete-rows`, `set-control-value`, `clear-control`, `open-overlay`/`close-overlay`) are repeated inline on individual buttons, modals, drawers, and table triggers rather than called through a single shared function. Formulas, input-table `tableElementId` references, control bindings, and data-model columns also fan out across many pages and elements. Updating one site while missing sibling sites leaves the app inconsistent and produces misleading single-place tickets.
+
+Launch parallel read-only sub-agents **partitioned by affected resource** (never rely on grep-only shortcuts or title-only scans):
+
+1. **One sub-agent per affected workbook (`workbooks/<slug>/`):** reads every workbook, page, element, and action file **in full** — no grep-only shortcuts.
+2. **One sub-agent per affected data model + `scripts/` (`data-models/<slug>/spec.json` and referenced scripts):** reads the full JSON and scripts to trace column, metric, grain, and downstream workbook fan-out.
+3. **One tracker sub-agent:** invokes `/sg-create-ticket` (`caller: sigma-to-tickets`, `action: list-tickets` — never running `gh` directly) and reads the full bodies of open and recently closed tickets (no title-only scan) to catch overlapping work, reopened regressions, or shared `Workbook ID` collisions.
+
+Each sub-agent returns, **per candidate ticket**:
+
+- **Affected inventory:** every matching file path, page name, element ID, host trigger/modal/drawer, action ID, `tableElementId`, control ID, duplicated formula, and data-model column.
+- **Cross-ticket collisions:** overlap between two candidate tickets or between a candidate ticket and an existing open ticket on the same element, input table, control, or `Workbook ID`.
+- **Required slice adjustment:** expand ticket scope with a sibling-update checklist so changes land everywhere needed, split/merge slices, add a `blocked-by` edge, or flag serialized live-publish ordering for `/sigma-build-factory`.
+
+Integrate all sub-agent findings into the candidate tickets **before** moving to Step 4: update in-scope paths, blocking edges, slice boundaries, and per-ticket sibling-update checklists so the user sees the full blast radius and every repeated site during approval.
+
 ### 4. Quiz the user
 
 Present the proposed breakdown as a numbered list. For each ticket (and any epic), show:
@@ -51,12 +71,14 @@ Present the proposed breakdown as a numbered list. For each ticket (and any epic
 - **Kind & Mode**: `ticket` (`hitl` or `afk`) or `epic`
 - **Blocked by**: which other tickets (if any) must complete first
 - **Scope**: in-scope `workbooks/<slug>/` and/or `data-models/<slug>/spec.json` paths, plus the shared workbook ID when multiple tickets touch the same workbook
+- **Blast radius**: every affected page, element ID, and action ID, every repeated sibling site requiring update, plus any cross-ticket collisions or serialized live-publish notes
 - **What it delivers**: the end-to-end Sigma behavior and visible workbook result this ticket makes work
 
 Ask the user:
 
 - Does the granularity feel right? (too coarse / too fine)
 - Are the blocking edges correct: does each ticket only depend on tickets that genuinely gate it?
+- Are all repeated sibling sites and cross-ticket collisions accurately captured in each ticket's blast radius?
 - Should any tickets be merged, split further, or adjust their `hitl`/`afk` mode?
 
 Iterate until the user approves the breakdown.
@@ -80,7 +102,7 @@ For each item, pass `/sg-create-ticket` the handoff fields it expects:
 - `parent`: parent `SPEC` issue number (or parent `EPIC` issue number for child tickets), when present; note that `/sg-create-ticket` requires a parent issue for `kind: ticket`
 - `blocked-by`: list of already-created blocking ticket numbers (omit when there are no blockers)
 - Labels / Mode: `type:epic` for epics; `type:ticket` plus `agent:hitl` or `agent:afk` matching the ticket body's `Mode` line (`hitl` or `afk`)
-- `body`: structured markdown following `/sg-create-ticket` conventions, including clear acceptance criteria and the exact `workbooks/` or `data-models/` paths in scope
+- `body`: structured markdown following `/sg-create-ticket` conventions, preserving top-level section order (`## Context`, `## Acceptance`, `## Out of scope`, `## Branch`, `## Mode`), clear acceptance criteria, exact `workbooks/` or `data-models/` paths in scope, and the `### Blast Radius` subsection inside `## Context`
 
 <ticket-body-template>
 
@@ -95,6 +117,18 @@ In-scope paths:
 - `workbooks/<slug>/`
 
 Workbook ID: `<workbook-id>` (include whenever multiple tickets touch the same workbook so `/sigma-build-factory` can serialize live publishes)
+
+### Blast Radius
+
+Affected sites:
+- `<file-path>` — page `<page-name>`, element `<element-id>` (`<host trigger/modal/drawer>`), action `<action-id>` / `tableElementId` / control `<control-id>` / data-model column `<column>`
+
+Sibling-update checklist:
+- [ ] Update `<site 1>` (e.g. primary `insert-rows` trigger on `<page>`)
+- [ ] Update `<site 2>` (e.g. sibling `insert-rows` trigger in `<modal/drawer>`)
+
+Cross-ticket collisions & publish serialization:
+- <overlapping candidate or existing open tickets on the same element, input table, control, or `Workbook ID`, plus any required `blocked-by` edge or serialized live-publish ordering for `/sigma-build-factory`; write `None` if verified clean>
 
 What to build: the end-to-end Sigma behavior and visible workbook result this slice makes work, from the user's perspective, not a layer-by-layer implementation list.
 
@@ -119,7 +153,7 @@ hitl
 
 For an **epic** (`kind: epic`, label `type:epic`, parent set to the `SPEC`), name the spec number, the bundled acceptance IDs not yet split into tickets, why it is still a bundle, in-scope `workbooks/` or `data-models/` paths, and out of scope — omit `Branch` and `Mode`.
 
-Keep the body focused on scope and behavior: always declare the in-scope `workbooks/<slug>/` and `data-models/<slug>/spec.json` paths (and shared workbook ID when applicable), while avoiding low-level line numbers or boilerplate code snippets that go stale fast. Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (schema, formula, metric shape, or state machine), inline only the decision-rich parts and note briefly that it came from a prototype.
+Keep the body focused on scope, blast radius, and behavior: always declare the in-scope `workbooks/<slug>/` and `data-models/<slug>/spec.json` paths (and shared workbook ID when applicable) along with the `### Blast Radius` inventory and sibling-update checklist, while avoiding volatile line numbers or boilerplate code snippets that go stale fast. Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (schema, formula, metric shape, or state machine), inline only the decision-rich parts and note briefly that it came from a prototype.
 
 ### 6. Report created tickets and hand off
 

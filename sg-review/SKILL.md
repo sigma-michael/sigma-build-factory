@@ -27,13 +27,31 @@ All three axes run as **parallel sub-agents** so they don't pollute each other's
 
 The issue tracker should have been provided to you.
 
+## Worktree Isolation under `.worktrees/review/<slug>`
+
+`/sg-review` must never disturb the user's primary checkout or sibling worktrees:
+
+- **Already-checked-out worktree from a build skill:** When reviewing a worktree handed over by `/sigma-implement` or `/sigma-build-factory` (e.g. `.worktrees/implement-ticket-<N>` or `.worktrees/factory-<slug>`), inspect that worktree directly read-only without modifying it.
+- **Any other branch, commit, or GitHub PR:** When reviewing a ref that is **not** the current active checkout, fetch it first (e.g. `git fetch origin <ref>` or `gh pr checkout` ref fetch `git fetch origin pull/<N>/head`) and create a read-only detached worktree at **`.worktrees/review/<slug>`**:
+  ```bash
+  git worktree add --detach .worktrees/review/<slug> <ref>
+  ```
+  Run all diff commands, spec lookups, and sub-agent read-only checks against `.worktrees/review/<slug>` so the primary checkout and any parallel worktrees stay completely untouched.
+- **Cleanup:** After all three review sub-agents return and the aggregated report is written, remove `.worktrees/review/<slug>` cleanly:
+  ```bash
+  git worktree remove .worktrees/review/<slug>
+  ```
+  Keep `.worktrees/review/<slug>` open **only** if the user explicitly asks to keep it for interactive follow-up, and remove it as soon as they say `done`. Never remove or touch sibling worktrees (such as `.worktrees/implement-ticket-*` or `.worktrees/factory-*`).
+
 ## Process
 
-### 1. Pin the fixed point
+### 1. Pin the fixed point and review worktree
+
+Resolve the target checkout per **Worktree Isolation under `.worktrees/review/<slug>`** above (use the handed-over build worktree read-only, or create `.worktrees/review/<slug>` for a non-active branch, commit, or PR).
 
 Whatever the user said is the fixed point (a commit SHA, branch name, tag, `main`, `HEAD~5`, etc.). If they didn't specify one, ask for it.
 
-The diff is `git diff --merge-base <fixed-point>` plus the untracked files (`git ls-files --others --exclude-standard`). List the commits with `git log <fixed-point>..HEAD --oneline`.
+Run the git commands inside the review target path: the diff is `git diff --merge-base <fixed-point>` plus the untracked files (`git ls-files --others --exclude-standard`). List the commits with `git log <fixed-point>..HEAD --oneline`.
 
 Before going further, confirm the fixed point resolves (`git rev-parse <fixed-point>`) and the diff is non-empty. A bad ref or empty diff should fail here, not inside three parallel sub-agents.
 
@@ -82,7 +100,7 @@ Issue all three sub-agent calls together, in the foreground, and aggregate the r
 
 - Both diff commands and the commit list.
 - The path or fetched contents of the spec.
-- The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Quote the spec line for each finding. Under 400 words."
+- The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong; (d) when the ticket includes a `### Blast Radius` / sibling-update checklist, verify the diff covers every listed site (e.g., repeated `insert-rows` triggers) and flag any missed sibling site as partial implementation. Quote the spec line for each finding. Under 400 words."
 
 If the spec is missing, skip the Spec sub-agent and note this in the final report.
 
@@ -109,6 +127,10 @@ Present the three reports under `## Standards`, `## Spec`, and `## Verification`
 Do **not** edit code, do **not** mutate Sigma, and do **not** merge or rerank findings across axes, because the three axes are deliberately separate (see _Why three axes_).
 
 End with a one-line tally across all three axes: total findings per axis (`Standards`, `Spec`, `Verification`), and the worst issue _within each axis_ (if any). Don't pick a single winner across axes: that's the reranking the separation exists to prevent.
+
+### 7. Clean up review worktree
+
+If this review created `.worktrees/review/<slug>`, remove it cleanly (`git worktree remove .worktrees/review/<slug>`) once the report is written — unless the user explicitly asked to keep it open for interactive follow-up (in which case remove it when they say `done`). Never touch sibling worktrees.
 
 ## Why three axes
 

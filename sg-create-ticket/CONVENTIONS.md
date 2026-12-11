@@ -12,7 +12,7 @@ Read this file before a create or an edit.
 
 ## SPEC
 
-**Convention.** Title `SPEC: <name>`. Label `spec` only. No parent, no Mode, no Branch. Body sections, in this order: what this feature is, what this feature is not, Acceptance (`A1`, `A2`, next integer), Scripts in bounds, Out of scope. No open questions.
+**Convention.** Title `SPEC: <name>`. Label `spec` only. No parent, no Mode, no Branch. Body sections, in this order: what this feature is, what this feature is not, Acceptance (`A1`, `A2`, next integer), In-scope paths, Out of scope. Legacy `## Scripts in bounds` is still tolerated when reading older specs. No open questions.
 
 **Reason.** Tickets copy the acceptance lines by id. The spec is the closed list they copy.
 
@@ -39,6 +39,15 @@ Spec #<N>
 
 Topic: <the user's words>
 
+In-scope paths: <workbooks/<slug>/**, data-models/<slug>/**, optional scripts/**>
+Workbook ID: <workbookId or n/a>
+
+### Blast Radius
+
+- **Affected pages / elements / action IDs:** <page names, element IDs, action IDs touched by this slice>
+- **Sibling-update checklist:** <repeated actions such as `insert-rows`, duplicated formulas, or shared controls that must stay in sync>
+- **Cross-ticket collisions / publish serialization:** <other open tickets touching the same workbook, data model, or shared element, and whether live publish must serialize>
+
 ## Acceptance
 
 - A1. <same words as the spec>
@@ -54,19 +63,19 @@ agent/{N}-<slug>
 hitl
 ```
 
-Context cites the spec number. `Topic: <the user's words>` sits next to these sections. Acceptance is the spec line for that id. After create, this gateway writes Branch. It does not invent a spec number, an acceptance line, or the user's words. The handoff supplies `Topic: <the user's words>`.
+Context cites the spec number, `Topic: <the user's words>`, `In-scope paths:`, `Workbook ID:`, and the `### Blast Radius` subsection (below `In-scope paths:` and `Workbook ID:`). `### Blast Radius` lists affected pages/elements/action IDs, a sibling-update checklist (for repeated actions like `insert-rows`, duplicated formulas, or shared controls), and cross-ticket collision / publish-serialization notes. Top-level section order stays `## Context`, `## Acceptance`, `## Out of scope`, `## Branch`, `## Mode`. Acceptance is the spec line for that id. After create, this gateway writes Branch. It does not invent a spec number, an acceptance line, or the user's words. The handoff supplies `Topic: <the user's words>`, `In-scope paths:`, `Workbook ID:`, and `### Blast Radius`.
 
-**Reason.** Context points at the spec. Acceptance is the check. `Topic: <the user's words>` stores the words the user used. Branch is the checkout name. Mode tells `/sigma-implement` whether to wait.
+**Reason.** Context points at the spec and bounds the edit surface before work starts. `### Blast Radius` surfaces sibling actions, duplicated formulas, shared controls, and publish-serialization constraints so `/sigma-implement` does not patch one copy and miss siblings or collide with another ticket on the same workbook. Acceptance is the check. `Topic: <the user's words>` stores the words the user used. Branch is the checkout name. Mode tells `/sigma-implement` whether to wait.
 
-**Trap.** A rewritten acceptance line lets the ticket pass a check the spec does not state. A missing `Topic: <the user's words>` line leaves the user's words off the ticket. `/sigma-pick-tickets` then has no Topic line to match. A ticket with no parent has no spec line to copy. A bug whose behavior is not on the spec belongs in `/sigma-to-spec` first. A title that keeps a word the acceptance line replaced sends the factory a stale branch and a stale script name.
+**Trap.** A rewritten acceptance line lets the ticket pass a check the spec does not state. A missing `Topic: <the user's words>` line leaves the user's words off the ticket. `/sigma-pick-tickets` then has no Topic line to match. Omitting `### Blast Radius` hides sibling `insert-rows` actions, duplicated formulas, shared controls, or concurrent workbook publishes until after a broken merge. A ticket with no parent has no spec line to copy. A bug whose behavior is not on the spec belongs in `/sigma-to-spec` first. A title that keeps a word the acceptance line replaced sends the factory a stale branch and a stale artifact name.
 
-## Scripts in bounds
+## In-scope paths
 
-**Convention.** The SPEC lists path globs. Each glob starts with `scripts/`.
+**Convention.** The SPEC lists path globs under `## In-scope paths` (and each TICKET mirrors its slice's globs on `In-scope paths:` inside `## Context`). Valid globs target Sigma code-representation paths: `workbooks/<slug>/**`, `data-models/<slug>/**`, and optional `scripts/**`. When reading older issues, legacy `## Scripts in bounds` is still tolerated as an alias for `## In-scope paths`.
 
-**Reason.** `/sigma-implement` may edit only those scripts.
+**Reason.** `/sigma-implement` is bounded to the declared in-scope paths — workbook definitions, data-model definitions, and any optional helper scripts for that slice — rather than unrestricted edits across the repo.
 
-**Trap.** A glob outside `scripts/` widens the edit to the rest of the repo.
+**Trap.** A glob outside the declared `workbooks/<slug>/**`, `data-models/<slug>/**`, or optional `scripts/**` roots widens the edit to unrelated assets or repo config. Restricting a Sigma code-representation repo to `scripts/` alone blocks editing workbook and data-model specs.
 
 ## Labels
 

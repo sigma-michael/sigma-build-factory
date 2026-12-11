@@ -18,9 +18,9 @@ argument-hint: "[project title]"
 
 ## Overview
 
-This skill scaffolds a Sigma code-representation work repo, initializes git, and pushes a private GitHub repo. The report names the next command in a fenced code block that contains only `/sigma-plan`. `/sigma-plan` fills the product.
+This skill scaffolds a Sigma code-representation work repo, initializes git, and pushes a private GitHub repo. The report names the next command in a fenced code block that contains only `/sigma-plan`. `/sigma-plan` runs `/sg-grilling` + `/sg-domain-modeling` (`GLOSSARY.md` / `docs/adr/`) and may also update `docs/requirements/REQUIREMENTS.md` before `/sigma-to-spec`.
 
-The work repo holds requirements and three code/artifact directories: `workbooks/` for element-level YAML workbook specs managed by `/sg-workbooks` (`wb-rep.rb`), `data-models/` for JSON data-model specs (`spec.json`) managed by `/sg-data-models`, and `scripts/` for optional helper, seed, or data-oracle scripts. All specs and tickets live on GitHub via `/sg-create-ticket` (not repo markdown issues).
+The work repo holds requirements and three code/artifact directories: `workbooks/` for element-level YAML workbook specs managed by `/sg-workbooks` (`wb-rep.rb`), `data-models/` for JSON data-model specs (`spec.json`) managed by `/sg-data-models`, and `scripts/` for optional helper, seed, or data-oracle scripts. Isolated sessions run under gitignored `.worktrees/` (`research/<slug>`, `prototype/<slug>`, `review/<slug>`, `implement-ticket-<N>`, `factory-<slug>`) so the primary checkout stays cleanly on `main`/`master`, and `/sigma-merge-and-clean` merges named PRs and cleans up strictly those PRs' worktrees and branches. All specs and tickets live on GitHub via `/sg-create-ticket` (not repo markdown issues).
 
 ## When to Use
 
@@ -174,11 +174,12 @@ Done: the message lists created vs skipped, states the git and GitHub result, an
 | Path | Owner |
 |---|---|
 | `AGENTS.md`, `docs/README.md`, `.gitignore` | `/sigma-init-docs` |
-| `docs/requirements/REQUIREMENTS.md` | `/sigma-plan` |
+| `GLOSSARY.md`, `docs/adr/**`, and optional `docs/requirements/REQUIREMENTS.md` notes | `/sigma-plan` (`/sg-grilling` + `/sg-domain-modeling`, before `/sigma-to-spec`) |
 | `docs/reviews/<date>-<topic>.md` | `/sigma-unslop` (not created up front) |
 | `workbooks/**` (element-level YAML workbook specs, managed by `/sg-workbooks` / `wb-rep.rb`) | `/sg-tdd` |
 | `data-models/**` (JSON data-model specs `spec.json`, managed by `/sg-data-models`) | `/sg-tdd` |
 | `scripts/**` (optional helper, seed, or data-oracle scripts) named in the ticket | `/sg-tdd` |
+| `.worktrees/**` (`research/<slug>`, `prototype/<slug>`, `review/<slug>`, `implement-ticket-<N>`, `factory-<slug>`) | `/sg-research`, `/sg-prototype`, `/sg-review`, `/sigma-implement`, `/sigma-build-factory`; cleaned by `/sigma-merge-and-clean` (or on `done` for research/prototype) |
 | GitHub issues | `/sg-create-ticket` only |
 
 If nothing fits, ask in this chat which path to use. The question is the last line.
