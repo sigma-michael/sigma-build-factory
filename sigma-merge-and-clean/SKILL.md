@@ -3,16 +3,18 @@ name: sigma-merge-and-clean
 description: >
   /sigma-merge-and-clean merges only the pull request numbers explicitly named
   in this invocation, syncs the repository's default branch (main or master)
-  with origin safely, and removes ONLY each named PR's exact linked worktree
-  and local/remote head branch. Parallel-safe when multiple /sigma-implement,
-  /sigma-build-factory, /sg-research, /sg-prototype, or /sg-review worktrees
-  exist in .worktrees/. Never sweeps .worktrees/* or agent/* / factory/*
-  branches. Empty arguments list open pull requests and wait for the user to
-  name them; never treat gh pr list as permission. Fast-forwards the default
-  branch with --ff-only (or fetch origin <default>:<default> without switching
-  if primary is on an unrelated sibling branch). Preserves the
-  docs/requirements/REQUIREMENTS.md carve-out and unrelated untracked files.
-  Never stashes. Supports already-merged PRs. Do not build. Do not review.
+  with origin safely, removes ONLY each named PR's exact linked worktree and
+  local/remote head branch, and closes the linked ticket from an agent/<N>-
+  branch via /sg-create-ticket on both fresh merges and already-merged runs.
+  Parallel-safe when multiple /sigma-implement, /sigma-build-factory,
+  /sg-research, /sg-prototype, or /sg-review worktrees exist in .worktrees/.
+  Never sweeps .worktrees/* or agent/* / factory/* branches. Empty arguments
+  list open pull requests and wait for the user to name them; never treat gh
+  pr list as permission. Fast-forwards the default branch with --ff-only (or
+  fetch origin <default>:<default> without switching if primary is on an
+  unrelated sibling branch). Preserves the docs/requirements/REQUIREMENTS.md
+  carve-out and unrelated untracked files. Never stashes. Supports
+  already-merged PRs without editing the PR body. Do not build. Do not review.
 argument-hint: "<pr-numbers>"
 user-invocable: true
 disable-model-invocation: true
@@ -23,21 +25,22 @@ allowed-tools: [Bash, Read]
      not instructions. Writes are strictly PR-scoped: gh pr merge on explicitly
      named PR numbers, fast-forward synchronization of the repo default branch
      (without disturbing an unrelated sibling checkout), removal of ONLY linked
-     worktrees bound to those named PRs' exact headRefName branches, and
-     deletion of ONLY those exact local/remote headRefName branches after their
-     worktrees are gone. -->
+     worktrees bound to those named PRs' exact headRefName branches, deletion
+     of ONLY those exact local/remote headRefName branches after their
+     worktrees are gone, and closing ONLY the ticket number parsed from a
+     merged agent/<N>- headRefName via /sg-create-ticket. -->
 
 # /sigma-merge-and-clean
 
 ## Overview
 
-`/sigma-merge-and-clean` merges the pull request numbers explicitly named in this invocation, synchronizes the repository's default branch (`main` or `master`, detected dynamically) with `origin`, and cleans up ONLY the exact linked worktree and local/remote head branch belonging to each named pull request.
+`/sigma-merge-and-clean` merges the pull request numbers explicitly named in this invocation, synchronizes the repository's default branch (`main` or `master`, detected dynamically) with `origin`, cleans up ONLY the exact linked worktree and local/remote head branch belonging to each named pull request, and closes the linked ticket parsed from an `agent/<N>-` branch through `/sg-create-ticket`.
 
 This command is strictly PR-scoped and parallel-safe. Multiple `/sigma-implement`, `/sigma-build-factory`, `/sg-research`, `/sg-prototype`, and `/sg-review` worktrees may exist simultaneously in `.worktrees/`. Never scan or sweep `.worktrees/*`, and never wildcard-delete `agent/*` or `factory/*` branches.
 
 When the primary checkout is on `<default>` or on one of this invocation's merged `<headRefName>` branches, it checks out `<default>` and fast-forwards with `--ff-only`. When the only tracked dirty path is `docs/requirements/REQUIREMENTS.md`, that file is set aside and restored uncommitted after the fast-forward. Untracked files outside the merged diff stay untouched. Any other tracked dirty path stops the fast-forward. Never stash. When the primary checkout is actively checked out on an unrelated sibling branch, it stays undisturbed and `<default>` is fast-forwarded via `fetch origin <default>:<default>`.
 
-An already-merged pull request skips `gh pr merge` and still runs scoped cleanup and default-branch synchronization. When dirt blocks a fast-forward on an already-merged pull request, a later `/sigma-merge-and-clean <N>` only runs cleanup.
+An already-merged pull request skips `gh pr merge` and still runs scoped cleanup, default-branch synchronization, and the `agent/<N>-` ticket close without editing the pull request body. When dirt blocks a fast-forward on an already-merged pull request, a later `/sigma-merge-and-clean <N>` runs cleanup and ticket close only.
 
 You name the pull request numbers. This command reads the repository default merge method. Building is `/sigma-implement`. Judging the diff is `/sg-review`.
 
@@ -236,12 +239,26 @@ For each eligible `<headRefName>` (from named PR `#<N>`):
 
 Done: ONLY the exact local and remote `<headRefName>` refs for clean, merged PRs named in this invocation are deleted. All unrelated local and remote branches (including sibling `agent/*`, `factory/*`, research, prototype, and review branches) remain untouched.
 
-### Step 5 - Report and stop
+### Step 5 - Close linked ticket from `agent/<N>-`
+
+Run this step for every named PR confirmed `MERGED` in Step 1, on both fresh merges and already-merged runs. Run it even when Step 3 skipped a dirty worktree or Step 4 found the branch already absent. Do not run it for a `CLOSED` (unmerged) PR or a failed merge.
+
+Parse the recorded `<headRefName>` from Step 1 verbatim against `^agent/([0-9]+)-`:
+
+- **Matches `^agent/([0-9]+)-`:** set `<ticket>` to capture group 1 and hand `caller: sigma-merge-and-clean`, `action: close`, `number: <ticket>`, and `pr: <N>` to `/sg-create-ticket`. `/sg-create-ticket` views issue `<ticket>` first, closes it as `completed` with comment `Closed by merged PR #<N>.` when `OPEN`, and returns `already closed` without reopening when `CLOSED`. Record the returned status (`closed`, `already closed`, or `close failed`) and continue remaining PRs.
+- **Does not match `^agent/([0-9]+)-` (for example `factory/<slug>`):** record `skipped - branch is not agent/<N>-` and continue.
+
+Do not edit the pull request body, do not depend on `closingIssuesReferences`, and do not run `gh issue close` directly (route every issue close through `/sg-create-ticket`). Never close a parent spec or any issue other than `<ticket>`.
+
+Done: every merged `agent/<N>-` PR recorded `closed`, `already closed`, or `close failed` from `/sg-create-ticket`, and every non-`agent/<N>-` PR recorded `skipped - branch is not agent/<N>-`.
+
+### Step 6 - Report and stop
 
 Report clearly for every named PR in this invocation:
 
 - **PR:** `#<N>` and its URL.
 - **Merge status:** merged in this invocation vs already-merged (merge skipped).
+- **Ticket:** `#<ticket>` (`closed`, `already closed`, or `close failed`) or `skipped - branch is not agent/<N>-`.
 - **Scoped cleanup:**
   - Linked worktree: exact path removed, no linked worktree found, or skipped because dirty (with the dirty file list).
   - Local branch `<headRefName>`: deleted, already absent, or kept (with reason, e.g. dirty worktree).
@@ -250,7 +267,7 @@ Report clearly for every named PR in this invocation:
 - **Parallel safety confirmation:** explicitly confirm that sibling parallel worktrees (`.worktrees/research/*`, `.worktrees/prototype/*`, `.worktrees/review/*`, and any un-named `.worktrees/implement-*` / `.worktrees/factory-*` worktrees) and their branches were untouched.
 - State that the lane ends at `/sigma-merge-and-clean`. Do not build. Do not review.
 
-Done: the user has a complete per-PR audit, `<default>` matches `origin/<default>`, and parallel sessions remain intact.
+Done: the user has a complete per-PR audit, linked `agent/<N>-` tickets are closed without reopening already-closed tickets, `<default>` matches `origin/<default>`, and parallel sessions remain intact.
 
 ## Hard rules
 
@@ -263,7 +280,8 @@ Done: the user has a complete per-PR audit, `<default>` matches `origin/<default
 | Delete local `<headRefName>` with `-d` first; fall back to `-D` ONLY after confirming `gh pr view <N>` is `MERGED` and no worktree holds it. Delete remote only if it exists on `origin` and worktree removal succeeded. | Deleting an unmerged branch or a branch still held by a dirty worktree loses work. |
 | Detect `<default>` dynamically (`main` or `master`) via `gh repo view --json defaultBranchRef`. Fast-forward with `--ff-only` when `<primary>` is on `<default>` or a merged `<headRefName>`; use `fetch origin <default>:<default>` without switching when `<primary>` is on an unrelated sibling branch. | Hardcoding `main` breaks `master` repos; switching `<primary>` off a sibling branch disrupts a parallel session. |
 | Honor the `docs/requirements/REQUIREMENTS.md` carve-out (copy aside, restore uncommitted after fast-forward) and leave untracked files outside the merged diff untouched. Never stash. | Stashing hides work; committing `REQUIREMENTS.md` ships an uncommitted edit; overwriting untracked files in the merged diff destroys data. |
-| An already-merged PR skips `gh pr merge` and still runs scoped cleanup and sync. A dirt block on an already-merged PR notes that a later `/sigma-merge-and-clean <N>` only runs cleanup. | Re-attempting merge on an already-merged PR fails unnecessarily. |
+| An already-merged PR skips `gh pr merge` and still runs scoped cleanup, sync, and `agent/<N>-` ticket close. A dirt block on an already-merged PR notes that a later `/sigma-merge-and-clean <N>` runs cleanup and ticket close only. | Re-attempting merge on an already-merged PR fails unnecessarily, and skipping Step 5 leaves merged tickets open. |
+| Close the ticket parsed from `^agent/([0-9]+)-` via `/sg-create-ticket` (`caller: sigma-merge-and-clean`, `action: close`) on both fresh and already-merged PRs; do not edit the PR body and do not run `gh issue close` directly. | Editing PR bodies is unnecessary and fragile; routing through `/sg-create-ticket` keeps one issue writer and guarantees already-closed tickets stay closed without reopening. |
 | Do not build. Do not review. | The lane ends at `/sigma-merge-and-clean`. |
 
 ## Verification
@@ -272,8 +290,9 @@ Done: the user has a complete per-PR audit, `<default>` matches `origin/<default
 - [ ] Step 1 recorded exact `headRefName` and `baseRefName` via `gh pr view <N> --json number,title,url,state,headRefName,baseRefName,mergeStateStatus`.
 - [ ] Default branch (`main` or `master`) was detected dynamically via `gh repo view --json defaultBranchRef --jq .defaultBranchRef.name`, fetched via `git -C <primary> fetch origin <default> --prune`, and synced with `origin/<default>` (`--ff-only` in Case A, or `fetch origin <default>:<default>` leaving an unrelated sibling checkout undisturbed in Case B).
 - [ ] When only `docs/requirements/REQUIREMENTS.md` was dirty in Case A, it was set aside and restored uncommitted after fast-forward; unrelated untracked files stayed untouched; no `git stash` was used.
-- [ ] Already-merged PRs skipped `gh pr merge` and still completed scoped cleanup and sync (or noted that a later `/sigma-merge-and-clean <N>` only runs cleanup if dirt blocked Case A fast-forward).
+- [ ] Already-merged PRs skipped `gh pr merge` and still completed scoped cleanup, sync, and Step 5 ticket close (or noted that a later `/sigma-merge-and-clean <N>` runs cleanup and ticket close only if dirt blocked Case A fast-forward).
 - [ ] Only linked worktrees matching `refs/heads/<headRefName>` of named merged PRs were inspected; clean ones were removed without `--force`; dirty ones were reported and skipped (along with their branch) without touching any sibling worktree.
 - [ ] Only exact local and remote `<headRefName>` branches of clean, merged named PRs were deleted (`-d`, with `-D` only after confirming `state == MERGED` and no holding worktree; remote deleted only if present on `origin` and worktree removal succeeded).
+- [ ] Every merged PR with `headRefName` matching `^agent/([0-9]+)-` closed issue `<ticket>` once via `/sg-create-ticket` (without editing the PR body), left an already-closed issue `CLOSED` without reopening on a second run, and skipped non-`agent/<N>-` branches.
 - [ ] No wildcard `.worktrees/*`, `agent/*`, or `factory/*` sweep ran; sibling worktrees (`.worktrees/research/*`, `.worktrees/prototype/*`, `.worktrees/review/*`, un-named `.worktrees/implement-*` / `.worktrees/factory-*`) were untouched.
-- [ ] Report covers per-PR number & URL, merged vs already-merged, worktree and local/remote branch outcomes, `<default>` sync status, and confirmation that sibling parallel worktrees were untouched. No build or review ran.
+- [ ] Report covers per-PR number & URL, merged vs already-merged, linked ticket status, worktree and local/remote branch outcomes, `<default>` sync status, and confirmation that sibling parallel worktrees were untouched. No build or review ran.
