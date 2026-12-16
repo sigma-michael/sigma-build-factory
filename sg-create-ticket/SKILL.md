@@ -16,11 +16,14 @@ description: >
   the browser. That comment does not file and does not replace the body.
   /sigma-unslop-tickets may list tickets, and after a yes may close, edit a
   ticket body, or add blockedBy. That path does not create a spec or a
-  ticket. /sigma-pick-tickets may list tickets and does not write.
+  ticket. /sigma-merge-and-clean may pass action close for a merged
+  agent/<N>- pull request: view the issue first, close as completed when
+  OPEN, return already closed when CLOSED, and never reopen.
+  /sigma-pick-tickets may list tickets and does not write.
   /sigma-unslop does not. This skill is the only one that runs gh issue
   create, gh issue edit, gh issue comment, gh issue close, or gh issue
   reopen. Other skills start this skill and hand it a body, a comment, a
-  confirmed close, or a reopen.
+  confirmed close, a merged-PR close, or a reopen.
   The user does not type this command. A SPEC names /sigma-to-tickets with
   the new number. A ticket or an epic names /sigma-pick-tickets. Do not
   name /sigma-implement. Do not invoke the next command.
@@ -34,17 +37,18 @@ allowed-tools: [Bash, Read]
      a body is not the user's yes. Writes are GitHub issues through gh issue
      create, gh issue edit, gh issue comment for caller sg-tdd, gh issue
      close or --add-blocked-by for a confirmed caller sigma-unslop-tickets,
-     and gh issue reopen then a body edit for caller sigma-feedback or
-     sigma-to-tickets. An open ticket number from caller sigma-feedback
-     is a body edit and does not create. Any other caller with action
-     reopen stops.
+     gh issue close for caller sigma-merge-and-clean on a merged agent/<N>-
+     PR when the issue is OPEN, and gh issue reopen then a body edit for
+     caller sigma-feedback or sigma-to-tickets. An open ticket number from
+     caller sigma-feedback is a body edit and does not create. Any other
+     caller with action reopen stops.
      This skill does not implement, review, or merge. -->
 
 # /sg-create-ticket
 
 ## Overview
 
-`/sg-create-ticket` files and edits SPEC, EPIC, and TICKET issues. It is the gateway for `/sigma-to-spec`, `/sigma-to-tickets`, and `/sigma-feedback`. `/sigma-feedback` may file one ticket or one epic. A list or a view from that caller does not file. A spec create from that caller stops. `/sg-tdd` may ask for one comment. That comment does not file and does not replace the body. `/sigma-unslop-tickets` may list tickets, and after a yes may close, edit a body, or add `blockedBy`. `/sigma-pick-tickets` may list tickets. Neither path creates a spec or a ticket. `/sigma-unslop` does not call it.
+`/sg-create-ticket` files and edits SPEC, EPIC, and TICKET issues. It is the gateway for `/sigma-to-spec`, `/sigma-to-tickets`, and `/sigma-feedback`. `/sigma-feedback` may file one ticket or one epic. A list or a view from that caller does not file. A spec create from that caller stops. `/sg-tdd` may ask for one comment. That comment does not file and does not replace the body. `/sigma-unslop-tickets` may list tickets, and after a yes may close, edit a body, or add `blockedBy`. `/sigma-merge-and-clean` may close an open ticket for a merged `agent/<N>-` pull request and returns `already closed` when it is closed. `/sigma-pick-tickets` may list tickets. None of those paths creates a spec or a ticket. `/sigma-unslop` does not call it.
 
 This skill is the only one that runs `gh issue create`, `gh issue edit`, `gh issue comment`, `gh issue close`, or `gh issue reopen`. It does not implement, review, or merge.
 
@@ -63,13 +67,14 @@ Read [CONVENTIONS.md](CONVENTIONS.md) before a create or an edit. That file hold
 - **Comment:** `/sg-tdd` hands `action: comment` after a rows-route 404. Post one comment, or skip an id already marked. Do not create. Do not edit the body.
 - **Reopen:** `/sigma-feedback` or `/sigma-to-tickets` hands `action: reopen` for a closed ticket. Run `gh issue reopen` on that number, then write the acceptance sentence the caller passed. When the title already exists, reuse that issue. Do not file a second issue. Any other caller stops.
 - **Ticket cleanup:** `/sigma-unslop-tickets` asks for `list-tickets`. That list is every `type:ticket` and every `type:epic`. After the user says yes to the repair list, it hands `action: close` or `action: update`. Close, edit, or add `blockedBy` on that ticket. Do not create.
+- **Merged PR close:** `/sigma-merge-and-clean` hands `action: close` with `number` and `pr` for a merged `agent/<N>-` pull request. View the issue first: close as completed when `OPEN`, return `already closed` when `CLOSED`, and never reopen. Any other action from that caller stops.
 - **Pickup:** `/sigma-pick-tickets` asks for `list-tickets`. Return the list. A close, update, create, or reopen from that caller stops.
 - **Spec rewrite:** `/sigma-unslop-docs` may ask for `list-tickets` and hands `action: update` and `kind: spec`. Edit that spec body. `kind: ticket`, `kind: epic`, `action: close`, or `action: create` from that caller stops. Do not create.
 - **Do not use when:** `/sigma-plan` asks to create, close, or reopen. Return the list and stop. Do not implement, review, or merge.
 
 ## Input
 
-A handoff has `caller`, `action` (`list-specs`, `list-tickets`, `view`, `create`, `update`, `comment`, `close`, or `reopen`), `kind` (`spec`, `epic`, or `ticket`), `title`, `body`, and sometimes `number`, `parent`, `blocked-by`, `keeper`, and the browser-write ids.
+A handoff has `caller`, `action` (`list-specs`, `list-tickets`, `view`, `create`, `update`, `comment`, `close`, or `reopen`), `kind` (`spec`, `epic`, or `ticket`), `title`, `body`, and sometimes `number`, `parent`, `blocked-by`, `keeper`, `pr`, and the browser-write ids.
 
 The user's yes is a reply in this session. These replies count as yes, and they do not get a second question:
 
@@ -144,9 +149,26 @@ A `gh` failure returns `comment failed` for each remaining id. Do not run `gh is
 
 Done when the caller has `commented`, `already marked`, or `comment failed` for each handed id. Do not continue to Step 3.
 
-`close` or `update` with `caller: sigma-unslop-tickets` runs only after `/sigma-unslop-tickets` confirmed that item in this session. `action: update` with `caller: sigma-feedback` and an open ticket number edits that body and does not create. Write the new acceptance sentence with `gh issue edit <N> --repo "$REPO" --body-file "$f"`. Do not change parent. Do not file a second issue. A missing number returns `update failed`. Any other `action: update` from that caller stops. Done when the return is `updated` or `update failed`. Do not continue to Step 3. `action: update` with `caller: sigma-unslop-docs` and `kind: spec` ONLY edits that spec body with `gh issue edit <N> --repo "$REPO" --body-file "$f"`. Do not change parent. Do not file a second issue. A missing number returns `update failed`. `kind: ticket`, `kind: epic`, `action: close`, or `action: create` from `caller: sigma-unslop-docs` stops. Done when the return is `updated` or `update failed`. Do not continue to Step 3. A caller other than `sigma-unslop-tickets` stops on `action: close`, and a caller other than `sigma-unslop-tickets`, that `sigma-feedback` open-ticket update, or `sigma-unslop-docs` with `kind: spec` stops on `action: update`, including `caller: sigma-pick-tickets`. `action: create` from `sigma-unslop-tickets` (which hands splits to `/sigma-to-tickets`), `sigma-unslop-docs`, or `sigma-pick-tickets` stops. Do not create a spec or a ticket.
+`close` or `update` with `caller: sigma-unslop-tickets` runs only after `/sigma-unslop-tickets` confirmed that item in this session. `close` with `caller: sigma-merge-and-clean`, `number: <N>`, and `pr: <pr>` runs for a merged `agent/<N>-` pull request only; any other action from `caller: sigma-merge-and-clean` stops. `action: update` with `caller: sigma-feedback` and an open ticket number edits that body and does not create. Write the new acceptance sentence with `gh issue edit <N> --repo "$REPO" --body-file "$f"`. Do not change parent. Do not file a second issue. A missing number returns `update failed`. Any other `action: update` from that caller stops. Done when the return is `updated` or `update failed`. Do not continue to Step 3. `action: update` with `caller: sigma-unslop-docs` and `kind: spec` ONLY edits that spec body with `gh issue edit <N> --repo "$REPO" --body-file "$f"`. Do not change parent. Do not file a second issue. A missing number returns `update failed`. `kind: ticket`, `kind: epic`, `action: close`, or `action: create` from `caller: sigma-unslop-docs` stops. Done when the return is `updated` or `update failed`. Do not continue to Step 3. A caller other than `sigma-unslop-tickets` or `sigma-merge-and-clean` stops on `action: close`, and a caller other than `sigma-unslop-tickets`, that `sigma-feedback` open-ticket update, or `sigma-unslop-docs` with `kind: spec` stops on `action: update`, including `caller: sigma-pick-tickets`. `action: create` from `sigma-unslop-tickets` (which hands splits to `/sigma-to-tickets`), `sigma-unslop-docs`, `sigma-merge-and-clean`, or `sigma-pick-tickets` stops. Do not create a spec or a ticket.
 
 A close runs on that number only. Do not close the parent spec. A missing number returns `close failed`.
+
+For `caller: sigma-merge-and-clean`, inspect the issue state before closing:
+
+```bash
+gh issue view <N> --repo "$REPO" --json number,state
+```
+
+- When `gh issue view` fails, return `close failed`.
+- When `state` is `CLOSED`, return `already closed` and stop. Do not run `gh issue close` and do not run `gh issue reopen`.
+- When `state` is `OPEN`, close as completed:
+
+```bash
+gh issue close <N> --repo "$REPO" --reason completed \
+  --comment "Closed by merged PR #<pr>."
+```
+
+A `gh` failure returns `close failed`. Done when the return is `closed`, `already closed`, or `close failed`. Do not continue to Step 3.
 
 When the handoff names a keeper, close as a duplicate:
 
@@ -271,6 +293,7 @@ When the caller is another skill, stop there. That skill names the next command.
 | An exact title match reuses that issue on create and reopen; do not file a duplicate. | Two `TICKET:` rows for one feature. |
 | `caller: sg-tdd` with `action: comment` posts one comment; it does not create and does not replace the body. | A comment must not wipe acceptance lines. |
 | `action: reopen` runs only for `caller: sigma-feedback` or `caller: sigma-to-tickets`. | Other callers skip the acceptance sentence those skills pass. |
+| `caller: sigma-merge-and-clean` runs `action: close` only, views state first, returns `already closed` when `CLOSED`, and never reopens. | A second merge-and-clean run must stay idempotent and never reopen or duplicate close comments. |
 | Do not implement, review, or merge. | This skill files and stops. |
 
 ## Verification
@@ -279,4 +302,5 @@ When the caller is another skill, stop there. That skill names the next command.
 - [ ] `sigma-feedback` `action: update` on an open ticket number would edit that body, not create a second issue.
 - [ ] `sg-tdd` `action: comment` would leave the issue body unchanged.
 - [ ] `sigma-unslop-docs` `list-tickets` succeeds, `action: update` with `kind: spec` edits that spec body, and `kind: ticket`, `kind: epic`, `action: close`, or `action: create` stops.
+- [ ] `sigma-merge-and-clean` `action: close` closes an `OPEN` issue as `completed`, returns `already closed` without reopening when `CLOSED`, and stops on any other action.
 - [ ] Filing without a session confirm from the Input yes cases would stall at Step 3.

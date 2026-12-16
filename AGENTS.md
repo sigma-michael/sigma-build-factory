@@ -25,13 +25,13 @@ Maintenance and analysis lanes (do not block merge): `/sigma-unslop`, `/sigma-un
 
 Preserve these contracts across skill edits:
 
-- **`/sg-create-ticket`** is the sole `gh issue` gateway for specs (`/sigma-to-spec`), tickets (`/sigma-to-tickets`, `/sigma-feedback`), repairs (`/sigma-unslop-tickets`, `/sigma-unslop-docs`), read-only ticket lists (`/sigma-pick-tickets`), and `sg-tdd` comments. Closed tickets that were not delivered are reopened rather than duplicated.
+- **`/sg-create-ticket`** is the sole `gh issue` gateway for specs (`/sigma-to-spec`), tickets (`/sigma-to-tickets`, `/sigma-feedback`), repairs (`/sigma-unslop-tickets`, `/sigma-unslop-docs`), merged-PR closes (`/sigma-merge-and-clean`), read-only ticket lists (`/sigma-pick-tickets`), and `sg-tdd` comments. Closed tickets that were not delivered are reopened rather than duplicated.
 - **`/sigma-to-tickets`** runs parallel read-only sub-agent Blast Radius Reviews over full workbook, data-model, `scripts/`, and ticket files before user approval.
 - **`/sg-tdd`** uses the 3-tier Sigma verification ladder (`validate-spec.sh` / `wb-rep.rb lint` → `wb-rep.rb verify` / `verify-workbook.sh` / `GET /v2/dataModels/{id}/spec` → `export`/`download` data oracles) and never mocks Sigma APIs.
 - **`/sg-review`** runs 3 parallel read-only axes (`Standards`, `Spec`, `Verification` with `wb-rep.rb render` PNGs + full-refresh latest-published browser screenshots), never edits code or mutates Sigma, and uses `.worktrees/review/<slug>` when reviewing another branch or PR.
 - **`/sg-pr`** formats the Sigma PR body (`Summary`, `Evidence`, `Merge Danger`) and runs `gh pr create` / `gh pr edit` / `gh pr ready`. It never merges.
 - **`/sigma-feedback`** runs only at the end of `/sigma-implement` or `/sigma-build-factory` (routing in-scope notes back to `/sigma-implement` and filing out-of-scope notes via `/sg-create-ticket` for `/sigma-plan`). Invoked standalone with no build handoff, it stops and does not file.
-- **`/sigma-merge-and-clean`** is strictly PR-scoped and parallel-safe: merges only named PR numbers, fast-forwards `main`, and removes only the merged PR's worktree/branch without disturbing sibling worktrees or other open PRs.
+- **`/sigma-merge-and-clean`** is strictly PR-scoped and parallel-safe: merges only named PR numbers, fast-forwards `main`, removes only the merged PR's worktree/branch without disturbing sibling worktrees or other open PRs, and closes the ticket parsed from `agent/<N>-` via `/sg-create-ticket` on both fresh and already-merged runs.
 - **`/sigma-unslop`** writes visual HTML reports to `$TMPDIR` (never `docs/reviews/`).
 - **`/sg-research` and `/sg-prototype`** are multi-turn sessions in isolated worktrees that stay alive across follow-up turns and clean up only on `done` (or `done --discard`).
 
